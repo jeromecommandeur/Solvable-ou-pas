@@ -4,6 +4,835 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Solvable ou pas ?</title>
+<meta name="claude:search" content="Jeu de formation en comptabilité bancaire inspiré des jeux télévisés où l'on mise tout son argent. Les équipes répartissent leurs liasses sur leur téléphone, le présentateur lance et arrête chaque question pour tout le monde, puis les trappes des mauvaises réponses s'ouvrent. Écran salle projeté, régie sur téléphone, page joueur par QR code.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE: plateau de jeu télé, net, lisible du fond de la salle comme sur un téléphone
+   IDEA: le plateau à trappes : les liasses posées sur une mauvaise réponse tombent
+   PICTURE: les réponses en trappes, avec l'argent de toute la classe empilé dessus
+   COLOUR and TYPE: aluminium, noir, orange #ff4f00, vert billet ; Geist
+   LAYOUT: écran salle 16:9 ; régie et joueur en une colonne, action collée en bas */
+:root{color-scheme:light dark;--bg:light-dark(#e9eaec,#141517);--card:light-dark(#fff,#1f2124);--ink:light-dark(#0e0f11,#f2f2f3);--mut:light-dark(#56595f,#a3a6ab);--line:light-dark(#cfd2d6,#34373c);--acc:#ff4f00;--cash:light-dark(#127a3c,#4cc77d);--ko:light-dark(#c0261e,#ff6b5e);--team:#ff4f00;--teamInk:#fff}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Geist,system-ui,sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent}
+button{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible,input:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+input{font:inherit}
+.hidden{display:none!important}
+.num{font-variant-numeric:tabular-nums;white-space:nowrap}
+.mut{color:var(--mut);font-size:14px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.choose{min-height:100vh;display:grid;place-items:center;padding:24px}
+.choose .in{max-width:520px;width:100%;text-align:center}
+.choose h1{font-size:clamp(36px,8vw,56px);line-height:1.04;margin:0 0 8px;font-weight:800}
+.choose h1 span{color:var(--acc)}
+.choose p{color:var(--mut);margin:0 0 22px}
+.choose button{display:block;width:100%;border:0;border-radius:16px;padding:18px;margin-top:12px;font-size:19px;font-weight:800}
+.bigbtn{background:var(--acc);color:#fff}
+.ghost{background:var(--card)!important;border:1px solid var(--line)!important;font-weight:600!important;font-size:17px!important}
+</style>
+<section id="vChoose" class="choose hidden">
+  <div class="in">
+    <h1>Solvable <span>ou pas ?</span></h1>
+    <p>Banque TA2SOU · formation comptabilité bancaire</p>
+    <button type="button" class="bigbtn" data-go="joueur">Je joue avec mon équipe</button>
+    <button type="button" class="ghost" data-go="salle">Écran salle (ordinateur projeté)</button>
+    <button type="button" class="ghost" data-go="regie">Régie présentateur (téléphone)</button>
+    <button type="button" class="ghost" data-go="corrige">Corrigé complet</button>
+  </div>
+</section>
+
+<!-- ======================= ÉCRAN SALLE ======================= -->
+<style>
+#vSalle{min-height:100vh;display:flex;flex-direction:column}
+.bar{display:flex;align-items:center;gap:14px;padding:12px max(3vw,16px);border-bottom:1px solid var(--line);flex-wrap:wrap}
+.bar .t{font-weight:800;font-size:20px}.bar .t span{color:var(--acc)}
+.bar .blk{color:var(--mut);flex:1}
+.net{font-size:13px;font-weight:700;padding:5px 10px;border-radius:999px;border:1px solid var(--line);white-space:nowrap}
+.net.on{border-color:var(--cash);color:var(--cash)}.net.off{border-color:var(--ko);color:var(--ko)}
+.clock{font-weight:800;font-size:26px}
+.stage{flex:1;padding:clamp(16px,2.6vw,44px) max(4vw,16px);max-width:1440px;width:100%;margin:0 auto}
+.h1{font-size:clamp(32px,3.8vw,58px);line-height:1.04;margin:0 0 12px;font-weight:800;text-wrap:balance}
+.h2{font-size:clamp(26px,2.8vw,42px);line-height:1.08;margin:0 0 16px;font-weight:800}
+.lead{font-size:clamp(17px,1.5vw,23px);color:var(--mut);max-width:58ch;margin:0 0 18px}
+.lobby{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:clamp(20px,4vw,60px);align-items:center}
+.code{display:inline-flex;gap:10px;align-items:baseline;background:var(--ink);color:var(--bg);border-radius:14px;padding:10px 18px;margin:6px 0 16px}
+.code b{font-size:clamp(30px,3vw,44px);letter-spacing:6px}
+.qrbox{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:22px;text-align:center}
+.qrbox .qr{display:grid;place-items:center;min-height:240px}
+.qrbox .qr svg{width:min(300px,100%);height:auto;background:#fff;padding:10px;border-radius:12px}
+.qrbox p{margin:10px 0 0;color:var(--mut);font-size:15px;overflow-wrap:anywhere}
+.qrbox b{color:var(--ink);font-size:20px}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.chip{display:inline-flex;align-items:center;gap:8px;padding:6px 12px 6px 6px;border-radius:999px;background:var(--card);border:1px solid var(--line);font-weight:600;font-size:15px}
+.chip i{width:20px;height:20px;border-radius:50%;flex:none}
+.chip.ok{border-color:var(--cash);box-shadow:0 0 0 2px var(--cash) inset}
+.chip.ok::after{content:"✓";color:var(--cash);font-weight:800}
+.chip.no{opacity:.45}
+.regieqr{margin-top:16px}
+.regieqr summary{cursor:pointer;color:var(--mut);font-size:14px}
+.regieqr .qr2 svg{width:160px;height:160px;background:#fff;padding:8px;border-radius:10px;margin-top:8px}
+@media(max-width:860px){.lobby{grid-template-columns:1fr}}
+</style>
+<section id="vSalle" class="hidden">
+  <header class="bar">
+    <div class="t">Solvable <span>ou pas ?</span></div>
+    <div class="blk" id="sBlk">Banque TA2SOU · formation comptabilité bancaire</div>
+    <span class="net" id="sNet">Connexion…</span>
+    <div class="clock num hidden" id="sClock">0:00</div>
+  </header>
+  <main style="flex:1;display:flex;flex-direction:column">
+
+  <section class="stage" id="xLobby">
+    <div class="lobby">
+      <div>
+        <p class="lead" style="margin-bottom:4px">Formation des équipes comptables de la banque TA2SOU</p>
+        <h1 class="h1">100 000 € par équipe. Une seule réponse garde l'argent.</h1>
+        <p class="lead">À chaque question, chaque équipe répartit toutes ses liasses sur les réponses. Celles posées sur une mauvaise réponse tombent dans la trappe.</p>
+        <div class="code"><span>Code de la partie</span><b class="num" id="lCode">-----</b></div>
+        <div><b id="lCount">0 équipe connectée</b></div>
+        <div class="chips" id="lTeams"></div>
+        <details class="regieqr" id="lRegie"><summary>Régie : QR code à scanner avec le téléphone d'un présentateur, avant d'allumer le projecteur</summary><div class="qr2" id="qrRegie"></div></details>
+      </div>
+      <div class="qrbox">
+        <div class="qr" id="qrPlayer"></div>
+        <p><b>Un téléphone par équipe</b><br>Scannez pour rejoindre la partie, sans compte<br><span id="qrUrl"></span></p>
+      </div>
+    </div>
+  </section>
+
+<style>
+.qhead{display:flex;gap:10px;align-items:center;margin-bottom:12px;flex-wrap:wrap}
+.pill{font-weight:700;font-size:16px;padding:6px 14px;border-radius:999px;background:var(--ink);color:var(--bg)}
+.pill.o{background:var(--acc);color:#fff}
+.qhead .m{color:var(--mut);font-size:17px}
+.qtext{font-size:clamp(26px,3vw,46px);line-height:1.12;font-weight:800;margin:0 0 clamp(16px,2vw,28px);text-wrap:balance;max-width:34ch}
+.traps{display:grid;gap:14px;grid-template-columns:repeat(var(--c,2),minmax(0,1fr))}
+.trap{position:relative;display:flex;align-items:center;gap:16px;background:var(--card);border:2px solid var(--line);border-radius:18px;padding:16px 20px;font-size:clamp(18px,1.55vw,26px);line-height:1.25;font-weight:500;min-height:92px;overflow:hidden}
+.trap .L{flex:none;width:52px;height:52px;border-radius:12px;display:grid;place-items:center;background:var(--ink);color:var(--bg);font-weight:800;font-size:28px}
+.trap .tx{flex:1}
+.trap .money{flex:none;text-align:right;font-weight:800;font-size:clamp(18px,1.5vw,24px)}
+.trap .money small{display:block;font-size:13px;font-weight:600;color:var(--mut)}
+.trap .fill{position:absolute;left:0;bottom:0;height:6px;background:var(--cash);transition:width .8s}
+.trap.drop{animation:drop .7s ease-in forwards;animation-delay:var(--d)}
+@keyframes drop{0%{transform:none}30%{transform:translateY(-4px)}100%{transform:translateY(10px) scale(.97);opacity:.28;border-style:dashed;border-color:var(--ko)}}
+.trap.win{animation:win .6s ease-out both;animation-delay:var(--d)}
+@keyframes win{from{box-shadow:none}to{border-color:var(--cash);box-shadow:0 0 0 4px var(--cash)}}
+.trap.win .L{transition:background .3s var(--d)}
+.trap.win.done .L{background:var(--cash);color:#fff}
+@media(max-width:800px){.traps{grid-template-columns:1fr!important}}
+.live{display:flex;align-items:center;gap:14px;margin-top:20px;flex-wrap:wrap}
+.live b{font-size:22px}
+.banner{margin-top:16px;padding:14px 18px;border-radius:14px;background:var(--ink);color:var(--bg);font-weight:800;font-size:22px;display:inline-block}
+.after{margin-top:18px;display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:16px;opacity:0;animation:fade .5s ease forwards;animation-delay:var(--d)}
+@keyframes fade{to{opacity:1}}
+.why{background:var(--card);border-left:6px solid var(--cash);border-radius:14px;padding:14px 18px;font-size:clamp(16px,1.3vw,20px)}
+.why .src{display:block;margin-top:8px;font-size:14px;color:var(--mut);font-weight:600}
+.res{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:8px;align-content:start}
+.r{display:flex;align-items:center;gap:8px;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:8px 10px;font-size:15px;font-weight:600}
+.r i{width:14px;height:14px;border-radius:50%;flex:none}
+.r span{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.r em{font-style:normal;font-weight:800}
+.r .p{color:var(--cash)}.r .m{color:var(--ko)}
+.offcode{font-size:14px;color:var(--mut);margin-top:8px}
+@media(max-width:900px){.after{grid-template-columns:1fr}}
+</style>
+  <section class="stage hidden" id="xQ">
+    <div class="qhead"><span class="pill o" id="qNum"></span><span class="pill" id="qNb"></span><span class="m" id="qBloc"></span></div>
+    <p class="qtext" id="qText"></p>
+    <div class="traps" id="qTraps"></div>
+    <div class="live" id="qLive"><b id="qCount"></b><div class="chips" id="qTeams" style="margin:0"></div></div>
+    <div class="banner hidden" id="qStop">Réponses closes : plus personne ne peut miser</div>
+    <div class="after hidden" id="qAfter">
+      <div class="why"><b id="qGood"></b> <span id="qWhy"></span><span class="src" id="qSrc"></span></div>
+      <div><div class="res" id="qRes"></div><p class="offcode" id="qOff"></p></div>
+    </div>
+  </section>
+
+<style>
+.pod{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;align-items:end;margin:4px 0 20px}
+.pod div{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px;text-align:center}
+.pod div.first{padding:28px 16px;border:3px solid var(--acc)}
+.pod b{display:block;font-size:clamp(20px,2vw,30px);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pod i{display:inline-block;width:18px;height:18px;border-radius:50%;margin-right:6px;vertical-align:-2px}
+.rows .row{display:grid;grid-template-columns:220px minmax(0,1fr) auto;gap:12px;align-items:center;min-height:40px}
+.rows .nm{display:flex;gap:8px;align-items:center;font-weight:700;white-space:nowrap;overflow:hidden}
+.rows .nm i{width:14px;height:14px;border-radius:50%;flex:none}
+.rows .tr{position:relative;height:26px}
+.rows .fl{position:absolute;top:0;bottom:0;left:0;border-radius:0 8px 8px 0;transition:width .8s}
+.rows .v{position:absolute;top:50%;transform:translateY(-50%);padding-left:10px;font-weight:800;white-space:nowrap}
+.adj{display:flex;gap:4px}
+.adj button{width:36px;height:32px;border-radius:8px;border:1px solid var(--line);background:var(--card);font-weight:700}
+.fin{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:10px}
+.fin label{display:flex;align-items:center;gap:10px;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 12px;font-weight:700}
+.fin i{width:18px;height:18px;border-radius:50%;flex:none}.fin span{flex:1}
+.fin input{width:130px;height:44px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font-size:17px;padding:0 10px;text-align:right}
+@media(max-width:700px){.rows .row{grid-template-columns:120px minmax(0,1fr)}.adj{display:none}}
+</style>
+  <section class="stage hidden" id="xBoard">
+    <h2 class="h2" id="bTitle">Classement</h2>
+    <div class="pod" id="bPod"></div>
+    <div class="rows" id="bRows"></div>
+    <div id="bManual" class="hidden"><p class="lead">Mode sans connexion : saisissez le solde annoncé par chaque banque (Menu → Fin de partie sur leur téléphone).</p><div class="fin" id="bFin"></div></div>
+  </section>
+
+<style>
+.ctl{display:flex;gap:10px;align-items:center;padding:12px max(3vw,16px);border-top:1px solid var(--line);flex-wrap:wrap;position:sticky;bottom:0;background:var(--bg);z-index:4}
+.ctl button{min-height:48px;padding:0 16px;border-radius:12px;border:1px solid var(--line);background:var(--card);font-weight:600;font-size:15px}
+.ctl .main{background:var(--acc);border-color:var(--acc);color:#fff;font-weight:800;font-size:18px;padding:0 26px;margin-left:auto}
+.ctl .stop{border-color:var(--ko);color:var(--ko)}
+.ctl .msg{color:var(--mut);font-size:14px}
+</style>
+  </main>
+  <footer class="ctl">
+    <button type="button" id="cBoard">Classement</button>
+    <button type="button" id="cRes">+ Question de secours</button>
+    <button type="button" id="cEnd" class="stop">Arrêter le jeu</button>
+    <button type="button" id="cNew">Nouvelle partie</button>
+    <span class="msg" id="cMsg"></span>
+    <button type="button" id="cMain" class="main">Lancer la question 1</button>
+  </footer>
+</section>
+
+<!-- ======================= RÉGIE ======================= -->
+<style>
+#vRegie{min-height:100vh;padding-bottom:150px}
+.wrap{max-width:560px;margin:0 auto;padding:16px}
+.rtop{display:flex;align-items:center;gap:10px;margin-bottom:10px}
+.rtop b{flex:1;font-size:18px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px 16px;margin-top:12px}
+.card h3{margin:0 0 6px;font-size:15px;color:var(--mut);font-weight:600}
+.card p{margin:4px 0}
+.ropt{display:flex;gap:10px;align-items:flex-start;padding:8px 0;border-bottom:1px solid var(--line);font-size:15px}
+.ropt b{flex:none;width:30px;height:30px;border-radius:8px;display:grid;place-items:center;background:var(--bg);border:1px solid var(--line)}
+.ropt.good b{background:var(--cash);color:#fff;border-color:var(--cash)}
+.ropt.good{font-weight:700}
+.ropt .pc{margin-left:auto;font-weight:700;white-space:nowrap}
+.phase{display:inline-block;font-weight:800;font-size:14px;padding:4px 10px;border-radius:999px;background:var(--acc);color:#fff}
+.rdock{position:fixed;left:0;right:0;bottom:0;background:var(--bg);border-top:1px solid var(--line);padding:10px 16px calc(10px + env(safe-area-inset-bottom))}
+.rdock .in{max-width:560px;margin:0 auto}
+.rdock .mainb{width:100%;min-height:58px;border:0;border-radius:14px;background:var(--acc);color:#fff;font-size:19px;font-weight:800}
+.rdock .mainb:disabled{opacity:.35}
+.rdock .row3{display:flex;gap:8px;margin-top:8px}
+.rdock .row3 button{flex:1;min-height:44px;border-radius:12px;border:1px solid var(--line);background:var(--card);font-weight:600;font-size:14px}
+.rdock .row3 .stop{color:var(--ko);border-color:var(--ko)}
+.join{display:flex;gap:8px;margin-top:10px}
+.join input{flex:1;height:52px;border-radius:12px;border:2px solid var(--line);background:var(--card);color:var(--ink);font-size:22px;letter-spacing:4px;text-transform:uppercase;padding:0 12px}
+.join button{min-height:52px;padding:0 18px;border:0;border-radius:12px;background:var(--ink);color:var(--bg);font-weight:800}
+</style>
+<section id="vRegie" class="hidden">
+  <div class="wrap">
+    <div id="rJoin" class="hidden">
+      <h1 style="font-size:28px;margin:8px 0 4px">Régie présentateur</h1>
+      <p class="mut">Tapez le code de la partie affiché sur l'écran salle.</p>
+      <div class="join"><input id="rCodeIn" maxlength="5" autocomplete="off" aria-label="Code de la partie"><button type="button" id="rCodeGo">Rejoindre</button></div>
+    </div>
+    <div id="rMain" class="hidden">
+      <div class="rtop"><b>Régie · <span class="num" id="rCode"></span></b><span class="net" id="rNet">Connexion…</span></div>
+      <div class="card"><span class="phase" id="rPhase"></span> <span class="mut" id="rTime"></span>
+        <h3 style="margin-top:10px" id="rLab"></h3><p style="font-weight:700;font-size:17px" id="rQ"></p>
+        <div id="rOpts"></div>
+      </div>
+      <div class="card"><h3>Explication à donner</h3><p id="rWhy"></p><p class="mut" id="rSrc"></p></div>
+      <div class="card"><h3 id="rCount">Réponses reçues</h3><div class="chips" id="rTeams"></div></div>
+      <div class="card"><h3>Question suivante</h3><p id="rNext" class="mut"></p></div>
+    </div>
+  </div>
+  <div class="rdock hidden" id="rDock"><div class="in">
+    <button type="button" class="mainb" id="rMainB">…</button>
+    <div class="row3"><button type="button" id="rBoard">Classement</button><button type="button" id="rRes">+ Secours</button><button type="button" class="stop" id="rEnd">Arrêter le jeu</button></div>
+  </div></div>
+</section>
+
+<!-- ======================= JOUEUR ======================= -->
+<style>
+#vPlayer{min-height:100vh;padding-bottom:120px}
+.pick{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:14px}
+.pick button{border:0;border-radius:14px;min-height:64px;padding:10px 12px;text-align:left;font-weight:700;font-size:16px;box-shadow:0 2px 0 rgba(0,0,0,.18)}
+.pick button:disabled{opacity:.25}
+.pick button.sel{outline:4px solid var(--ink);outline-offset:2px}
+.nameIn{width:100%;height:52px;border-radius:12px;border:2px solid var(--line);background:var(--card);color:var(--ink);font-size:18px;padding:0 12px;margin-top:8px}
+.go1{width:100%;margin-top:14px;min-height:56px;border:0;border-radius:14px;background:var(--acc);color:#fff;font-size:18px;font-weight:800}
+.go1:disabled{opacity:.35}
+.top{background:var(--team);color:var(--teamInk);padding:14px 16px 16px}
+.top .r1{display:flex;align-items:center;gap:10px;font-weight:700}
+.top .r1 span{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.top .r1 button{background:rgba(0,0,0,.18);border:0;border-radius:10px;padding:8px 12px;color:inherit;font-size:14px;min-height:40px}
+.top .bal{font-size:40px;font-weight:800;line-height:1.1;margin-top:6px}
+.top .sub{font-size:14px;opacity:.9}
+.qcard{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px 16px;margin-top:14px}
+.qcard .lab{display:flex;justify-content:space-between;gap:8px;font-size:14px;color:var(--mut);font-weight:600}
+.qcard .lab button{border:0;background:none;color:var(--acc);font-weight:700;padding:0;min-height:30px}
+.qcard p{margin:6px 0 0;font-weight:700;font-size:17px;line-height:1.35}
+.wait{text-align:center;padding:30px 10px;color:var(--mut)}
+.wait b{display:block;font-size:22px;color:var(--ink);margin-bottom:6px}
+.ans{margin-top:12px;display:grid;gap:10px}
+.a{background:var(--card);border:2px solid var(--line);border-radius:16px;padding:12px}
+.a .tx{display:flex;gap:10px;align-items:flex-start;font-size:15px;line-height:1.3}
+.a .tx b{flex:none;width:34px;height:34px;border-radius:9px;background:var(--ink);color:var(--bg);display:grid;place-items:center;font-size:18px}
+.a .ctrl{display:flex;align-items:center;gap:8px;margin-top:10px}
+.a .ctrl button{width:52px;height:52px;border-radius:14px;border:2px solid var(--line);background:var(--bg);font-size:26px;font-weight:800}
+.a .ctrl .all{width:auto;padding:0 12px;font-size:14px;font-weight:700}
+.a .ctrl .v{flex:1;text-align:center}
+.a .ctrl .v b{display:block;font-size:22px;line-height:1.1}
+.a .ctrl .v small{color:var(--mut);font-size:13px}
+.a.has{border-color:var(--team)}
+.a.has .tx b{background:var(--team);color:var(--teamInk)}
+.a.locked .ctrl button{opacity:.3;pointer-events:none}
+.stack{display:flex;gap:2px;flex-wrap:wrap;margin-top:8px;min-height:6px}
+.stack i{width:10px;height:16px;border-radius:2px;background:var(--cash)}
+.a.pickone{cursor:pointer}
+.a.pickone.has{background:color-mix(in srgb,var(--team) 12%,var(--card))}
+.jk{display:flex;align-items:center;gap:12px;width:100%;margin-top:12px;padding:12px 14px;border-radius:14px;border:2px dashed var(--line);background:var(--card);text-align:left;min-height:56px}
+.jk i{width:26px;height:26px;border-radius:8px;border:2px solid var(--line);flex:none;display:grid;place-items:center;font-style:normal;font-weight:800;color:transparent}
+.jk.on{border-style:solid;border-color:var(--acc)}
+.jk.on i{background:var(--acc);border-color:var(--acc);color:#fff}
+.jk:disabled{opacity:.45}
+.dock{position:fixed;left:0;right:0;bottom:0;background:var(--bg);border-top:1px solid var(--line);padding:10px 16px calc(10px + env(safe-area-inset-bottom))}
+.dock .in{max-width:560px;margin:0 auto;display:flex;gap:10px;align-items:center}
+.dock .left{flex:1;font-size:14px;color:var(--mut);line-height:1.25}
+.dock .left b{display:block;font-size:18px;color:var(--ink)}
+.dock .go{min-height:56px;padding:0 22px;border:0;border-radius:14px;background:var(--ink);color:var(--bg);font-size:18px;font-weight:800}
+.dock .go:disabled{opacity:.3}
+.lock{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px;margin-top:14px}
+.lock h3{margin:0 0 8px;font-size:19px}
+.lock ul{margin:0;padding:0;list-style:none}
+.lock li{display:flex;justify-content:space-between;padding:6px 0;border-bottom:1px solid var(--line);font-size:16px}
+.keypad{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:12px}
+.keypad button{height:58px;border-radius:14px;border:1px solid var(--line);background:var(--bg);font-size:24px;font-weight:700}
+.cdisp{display:flex;gap:10px;justify-content:center;margin-top:10px}
+.cdisp span{width:58px;height:66px;border-radius:14px;border:2px solid var(--line);display:grid;place-items:center;font-size:34px;font-weight:800;background:var(--bg)}
+.cdisp.err span{border-color:var(--ko);animation:sh .3s}
+@keyframes sh{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+.resx{border-radius:16px;padding:20px;margin-top:14px;text-align:center;color:#fff}
+.resx.win{background:var(--cash)}.resx.lose{background:var(--ko)}.resx.neu{background:var(--ink);color:var(--bg)}
+.resx .big{font-size:clamp(30px,9vw,44px);font-weight:800;line-height:1.1;margin:4px 0}
+.resx .lbl{font-size:17px;font-weight:600;margin-top:8px}
+.resx p{margin:4px 0 0}
+.hist{margin-top:14px;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:12px 16px}
+.hist li{display:flex;justify-content:space-between;padding:5px 0;border-bottom:1px solid var(--line);font-size:15px}
+.sheet{position:fixed;inset:0;background:rgba(0,0,0,.45);display:flex;align-items:flex-end;z-index:9}
+.sheet .in{background:var(--bg);width:100%;max-width:560px;margin:0 auto;border-radius:20px 20px 0 0;padding:18px 16px calc(18px + env(safe-area-inset-bottom));max-height:85vh;overflow:auto}
+.sheet h3{margin:0 0 10px}
+.qgrid{display:grid;grid-template-columns:repeat(5,1fr);gap:8px}
+.qgrid button{height:50px;border-radius:12px;border:1px solid var(--line);background:var(--card);font-weight:700}
+.qgrid button.cur{background:var(--ink);color:var(--bg)}
+.row2{display:flex;gap:8px;margin-top:14px;align-items:center;flex-wrap:wrap}
+.row2 button{min-height:48px;padding:0 14px;border-radius:12px;border:1px solid var(--line);background:var(--card);font-weight:600}
+.netbar{font-size:13px;padding:6px 16px;text-align:center;background:var(--card);border-bottom:1px solid var(--line);color:var(--mut)}
+.netbar.off{color:var(--ko)}
+</style>
+<section id="vPlayer" class="hidden">
+  <div id="pJoin" class="wrap hidden">
+    <h1 style="font-size:30px;line-height:1.1;margin:8px 0 4px">Solvable <span style="color:var(--acc)">ou pas ?</span></h1>
+    <div id="pCodeBox" class="hidden">
+      <p class="mut">Tapez le code de la partie affiché à l'écran.</p>
+      <div class="join"><input id="pCodeIn" maxlength="5" autocomplete="off" aria-label="Code de la partie"><button type="button" id="pCodeGo">OK</button></div>
+      <p class="mut" style="margin-top:14px">Pas de connexion ? <button type="button" id="pSoloA" style="border:0;background:none;color:var(--acc);font-weight:700;padding:0">Jouer en mode secours</button></p>
+    </div>
+    <div id="pPickBox" class="hidden">
+      <p class="mut">1. Choisissez la couleur de votre banque (celle donnée par les présentateurs).</p>
+      <div class="pick" id="pickGrid"></div>
+      <p class="mut" style="margin-top:16px">2. Donnez-lui un nom (facultatif)</p>
+      <input class="nameIn" id="pName" maxlength="22" placeholder="Ex. : Les Commissaires" autocomplete="off">
+      <button type="button" class="go1" id="pEnter" disabled>Entrer dans la partie</button>
+      <p class="mut" style="margin-top:10px" id="pPickNet"></p>
+    </div>
+  </div>
+  <div id="pGame" class="hidden">
+    <div class="netbar hidden" id="pNetBar"></div>
+    <div class="top">
+      <div class="r1"><span id="pTeam">Banque</span><button type="button" id="pMenu">Menu</button></div>
+      <div class="bal num" id="pBal">100 000 €</div>
+      <div class="sub" id="pSub"></div>
+    </div>
+    <div class="wrap">
+      <div id="pWait" class="wait hidden"><b>En attente</b><span id="pWaitTx">La partie va commencer.</span></div>
+      <div class="qcard hidden" id="pQcard">
+        <div class="lab"><span id="pLab"></span><button type="button" id="pChg" class="hidden">Pas la bonne question ?</button></div>
+        <p id="pQ"></p>
+      </div>
+      <div id="pPlay" class="hidden">
+        <div class="ans" id="pAns"></div>
+        <button type="button" class="jk" id="pJoker"><i>✓</i><span><b>Double ou rien</b> <span class="mut" id="pJkTx"></span></span></button>
+      </div>
+      <div id="pLock" class="hidden">
+        <div class="lock"><h3 id="pLockT">Répartition verrouillée</h3><ul id="pLockList"></ul>
+          <div id="pCodeZone" class="hidden"><p class="mut" style="margin:12px 0 0">Tapez le code affiché à l'écran à la révélation.</p><div class="cdisp" id="pCd"><span></span><span></span></div><div class="keypad" id="pKeys"></div></div>
+        </div>
+      </div>
+      <div id="pRes" class="hidden"></div>
+      <div id="pEnd" class="hidden"></div>
+    </div>
+    <div class="dock" id="pDock"><div class="in"><div class="left" id="pLeft"></div><button type="button" class="go" id="pGo" disabled>Valider</button></div></div>
+  </div>
+  <div class="sheet hidden" id="pSheet"><div class="in" id="pSheetIn"></div></div>
+</section>
+
+<!-- ======================= CORRIGÉ ======================= -->
+<style>
+#vCorr .item{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 16px;margin-top:10px}
+#vCorr .item h3{margin:0 0 4px;font-size:16px;display:flex;justify-content:space-between;gap:10px}
+#vCorr .item h3 span{color:var(--acc);white-space:nowrap}
+#vCorr .item p{margin:4px 0;font-size:15px}
+#vCorr .ok{color:var(--cash);font-weight:700}
+</style>
+<section id="vCorr" class="hidden"><div class="wrap"><h1 style="font-size:28px;margin:8px 0 2px">Corrigé · présentateurs</h1><p class="mut">Ne pas montrer aux joueurs. Le code ne sert qu'en mode secours.</p><div id="corrList"></div></div></section>
+
+<script>
+{
+// ---------------------------------------------------------------- données
+const SITE="https://jeromecommandeur.github.io/Solvable-ou-pas/";
+const BANKS=[["Rouge","#d62828","#fff"],["Orange","#f77f00","#111"],["Jaune","#fcbf49","#111"],["Verte","#2a9d4b","#fff"],["Turquoise","#00a6a6","#fff"],["Bleue","#1d6fd8","#fff"],["Indigo","#3a3fb5","#fff"],["Violette","#8e44ad","#fff"],["Rose","#e5469a","#fff"],["Anthracite","#3d4148","#fff"]];
+const LIASSE=5000,START=20,L="ABCD";
+// Questions : uniquement le support de cours (slide dans s). Les propositions retirées aux questions à 3 et 2 réponses sont des mauvaises réponses.
+const Q=[
+{id:"1",b:"Les 10 principes comptables",q:"TA2SOU clôture au 31/12. Une prestation est réalisée en décembre mais ne sera facturée qu'en janvier. Sur quel exercice la comptabiliser ?",o:["Sur janvier, date de la facture","Sur l'exercice de décembre","Sur l'exercice où elle sera payée","Sur les deux exercices, moitié-moitié"],k:1,c:"27",w:"Principe d'indépendance des exercices : produits et charges sont rattachés à l'exercice qu'ils concernent, quelle que soit la date de facturation, grâce aux comptes de régularisation (charges à payer, produits à recevoir).",s:"slide 33"},
+{id:"2",b:"Les 10 principes comptables",q:"Un licenciement est signé en décembre chez TA2SOU ; le salarié part en février. Clôture au 31/12 : que faites-vous ?",o:["Charge entière au 31/12 : principe de prudence","Charge en février : indépendance des exercices","Rien : importance relative","Charge étalée sur 2 ans : permanence des méthodes"],k:0,c:"54",w:"Prudence : on enregistre à la clôture toutes les pertes probables ou certaines qui concernent l'exercice, même si elles apparaissent après la date de clôture. C'est l'exemple du cours.",s:"slide 34"},
+{id:"3",b:"Les 10 principes comptables",q:"TA2SOU a acheté un immeuble 2 M€. Il en vaut aujourd'hui 3 M€. Pour quelle valeur figure-t-il au bilan ?",o:["3 M€, sa valeur actuelle","2,5 M€, la moyenne des deux","2 M€, son coût d'acquisition","3 M€, avec la plus-value en résultat"],k:2,c:"81",w:"Coûts historiques : le bien reste à son coût d'acquisition et n'est jamais réévalué s'il a pris de la valeur. S'il en avait perdu, on constaterait une dépréciation.",s:"slide 34"},
+{id:"4",b:"Le PCEC",q:"Quel est le statut du Plan de comptes des établissements de crédit (PCEC) ?",o:["Obligatoire pour tous les établissements de crédit","Simplement proposé, mais largement adopté par la profession","Réservé aux banques cotées en bourse","Remplacé par le PCG depuis 1993"],k:1,c:"36",w:"Applicable depuis 1993, le PCEC n'est pas obligatoire : il est proposé aux établissements de crédit et largement adopté. Il sert d'ossature à la collecte d'informations pour les autorités de tutelle, puis à l'élaboration des états financiers publiés.",s:"slide 38"},
+{id:"5",b:"Le PCEC",q:"Un auditeur venu de l'industrie cherche les immobilisations de TA2SOU en classe 2, comme dans le PCG. Dans quelle classe du PCEC sont-elles ?",o:["Classe 2","Classe 3","Classe 4","Classe 5"],k:2,c:"63",w:"PCEC : classe 4 = valeurs immobilisées. La classe 2 y regroupe les opérations avec la clientèle, alors qu'au PCG la classe 2 = comptes d'immobilisations.",s:"slides 39 et 40"},
+{id:"6",b:"Le PCEC",q:"Dans le compte de résultat d'une banque, quel solde regroupe intérêts, commissions, gains et pertes nets sur instruments financiers et autres activités ?",o:["L'EBITDA","Le coût du risque","Le produit net bancaire","Le résultat brut d'exploitation"],k:2,c:"18",w:"Ces lignes forment le produit net bancaire. Après frais de personnel, autres charges générales d'exploitation et dotations aux amortissements et provisions vient le résultat brut d'exploitation, puis le coût du risque. L'EBITDA appartient au compte de résultat de l'entreprise industrielle.",s:"slide 43"},
+{id:"7",b:"Règles et identifiants",q:"Un RIB français compte 23 positions. Quelle est la bonne décomposition ?",o:["Banque 4 · agence 4 · compte 13 · clé 2","Banque 5 · agence 5 · compte 11 · clé 2","Banque 5 · agence 5 · compte 10 · clé 3"],k:1,c:"45",w:"Code banque (5 positions) : l'établissement auprès de la Banque de France. Code agence (5) : le guichet gestionnaire. Numéro de compte (11). Clé RIB (2) : chiffre de contrôle qui fiabilise la saisie. Son respect est une obligation réglementaire.",s:"slide 46"},
+{id:"8",b:"Règles et identifiants",q:"Chez TA2SOU, un compte sert uniquement aux contrats de location selon IFRS 16. Comment est-il qualifié ?",o:["Compte mixte","Compte « norme française » uniquement","Compte « IFRS » uniquement"],k:2,c:"72",w:"Les comptes « IFRS » uniquement sont propres à ce référentiel : instruments financiers, contrats de location (IFRS 16), provisions (IAS 37). Les comptes mixtes servent les deux référentiels ; les comptes « norme française » servent PCEC, fiscalité locale et déclarations réglementaires françaises.",s:"slide 47"},
+{id:"9",b:"Règles et identifiants",q:"Aucune règle comptable bancaire ne prévoit le traitement d'une opération de TA2SOU. Que faire ?",o:["Appliquer la règle du PCG","Ne pas comptabiliser l'opération","Attendre la publication d'un nouveau texte"],k:0,c:"39",w:"À retenir du cours : si aucune règle comptable bancaire ne s'applique, c'est la règle PCG qui doit être appliquée.",s:"slide 30"},
+{id:"10",b:"Les concepts généraux",q:"TA2SOU détient un compte courant ouvert dans les livres de sa banque correspondante. Vu de TA2SOU, c'est :",o:["Un compte LORO","Un compte d'écarts (383)","Un compte NOSTRO"],k:2,c:"66",w:"NOSTRO = « notre compte chez eux ». LORO = « leur compte chez nous ». Le compte miroir enregistre toutes les opérations du compte courant pour une réconciliation parfaite entre les deux établissements.",s:"slide 60"},
+{id:"11",b:"Les concepts généraux",q:"Lequel de ces faits NE permet PAS de passer une écriture comptable ?",o:["La réception d'un avis de débit","Un client annonce qu'il fera peut-être un virement le mois prochain","La livraison de titres"],k:1,c:"93",w:"Pas d'écriture sans événement déclencheur certain et défini. L'avis de débit et la livraison de titres sont des exemples du cours, avec l'exécution d'un ordre de virement. Survenance, puis analyse comptable, puis enregistrement en partie double : c'est ce qui garantit sincérité et exhaustivité.",s:"slide 59"},
+{id:"12",b:"Les concepts généraux",q:"Dans une extraction comptable, une ligne affiche « −500 ». Qu'en concluez-vous ?",o:["Rien, tant que je ne connais pas la convention de signe de l'établissement","C'est forcément un débit","C'est forcément un crédit"],k:0,c:"24",w:"Selon les banques, le « − » peut signifier débit ou crédit : il faut connaître la convention de signe avant tout traitement. Autres présentations : colonnes Débit et Crédit séparées, ou colonne de sens D/C.",s:"slide 61"},
+{id:"13",b:"Finale · arrêté des comptes",q:"Finale : quelle affirmation sur la partie double est VRAIE ?",o:["Débit et crédit peuvent différer si l'écart est faible","Chaque écriture génère deux mouvements de montant strictement identique"],k:1,c:"58",w:"Partie double : chaque écriture génère deux mouvements de montant strictement identique, ce qui garantit l'équilibre permanent des comptes.",s:"slide 58"},
+{id:"S1",b:"Question de secours",q:"Le comptable veut présenter sur une seule ligne, pour leur montant net, la dette et la créance de TA2SOU envers une même banque. Quel principe l'interdit ?",o:["Coûts historiques","Non-compensation","Importance relative"],k:1,c:"41",w:"Non-compensation : on ne peut pas fusionner au bilan une dette et une créance, ni au compte de résultat une charge et un produit.",s:"slide 35"},
+{id:"S2",b:"Question de secours",q:"Le cours cite le crédit-bail enregistré comme un emprunt, alors que juridiquement les deux contrats sont très différents. Quel principe cet exemple illustre-t-il ?",o:["Prééminence de la réalité sur l'apparence","Permanence des méthodes","Prudence"],k:0,c:"77",w:"Les opérations sont enregistrées selon leur nature et leur réalité financière et économique ; le fond prime sur la forme.",s:"slide 36"},
+{id:"S3",b:"Question de secours",q:"Dans le PCEC, à quoi correspond la classe 9 ?",o:["Aux comptes spéciaux","Aux provisions et capitaux propres","Aux comptes de hors bilan"],k:2,c:"15",w:"PCEC : classe 9 = comptes de hors bilan. Les « comptes spéciaux » sont la classe 8 du PCG ; provisions et capitaux propres = classe 5 du PCEC.",s:"slides 39 et 40"},
+{id:"S4",b:"Question de secours",q:"Le compte 3812 « Valeurs reçues à l'encaissement » fait partie :",o:["Des comptes d'ajustement (382)","Des comptes d'encaissement (381)","Des comptes d'écarts (383)"],k:1,c:"86",w:"Extrait du PCEC : 38 Comptes de régularisation, 381 Comptes d'encaissement, 3812 Valeurs reçues à l'encaissement.",s:"slide 45"},
+{id:"S5",b:"Question de secours",q:"Si une entité cessait toute activité après la clôture, que deviendraient ses actifs ?",o:["Ils seraient toujours amortis normalement","Ils seraient réévalués à la hausse","Ils seraient dépréciés en fonction de leur valeur de marché"],k:2,c:"32",w:"Continuité d'exploitation : c'est elle qui permet d'amortir un bien sur plusieurs années. Si l'activité cesse, tous les actifs sont dépréciés en fonction de leur valeur de marché.",s:"slide 33"},
+{id:"S6",b:"Question de secours",q:"TA2SOU a toujours amorti ses ordinateurs sur 3 ans. Elle en achète de nouveaux. Sur quelle durée les amortir ?",o:["5 ans","3 ans","Au choix du comptable"],k:1,c:"69",w:"Permanence des méthodes : on garde les mêmes règles d'un exercice à l'autre, ce qui garantit la comparabilité des comptes. C'est l'exemple du cours.",s:"slide 34"}
+];
+const MAIN=Q.filter(x=>!x.id.startsWith("S")).map(x=>x.id),RES=Q.filter(x=>x.id.startsWith("S")).map(x=>x.id);
+const BY=Object.fromEntries(Q.map(x=>[x.id,x]));
+
+// ---------------------------------------------------------------- outils
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const eur=n=>(n*LIASSE).toLocaleString("fr-FR").replace(/ | /g," ")+" €";
+const lab=x=>x.id.startsWith("S")?"Question de secours "+x.id:"Question "+x.id;
+const store={get(k){try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+const params=new URLSearchParams(location.search);
+const BASE=(()=>{try{if(window.self===window.top&&/^https?:$/.test(location.protocol)&&location.hostname!=="localhost")return location.origin+location.pathname}catch(e){}return params.get("site")||SITE})();
+const teamName=(bank,name)=>name&&name.trim()?name.trim():"Banque "+BANKS[bank][0];
+function qrInto(el,text,cell){try{if(typeof qrcode!=="function")throw 0;const q=qrcode(0,"M");q.addData(text);q.make();el.innerHTML=q.createSvgTag({cellSize:cell||6,margin:2,scalable:true})}catch(e){el.textContent=text}}
+function loadScript(src){return new Promise((ok,ko)=>{const s=document.createElement("script");s.src=src;s.onload=ok;s.onerror=ko;document.head.appendChild(s)})}
+function newCode(){const a="ABCDEFGHJKLMNPQRSTUVWXYZ23456789";let s="";for(let i=0;i<5;i++)s+=a[Math.floor(Math.random()*a.length)];return s}
+const uid=()=>Math.random().toString(36).slice(2)+Date.now().toString(36);
+
+// ---------------------------------------------------------------- réseau (MQTT public, sans compte)
+const BROKERS=params.get("broker")?params.get("broker").split(","):["wss://broker.hivemq.com:8884/mqtt","wss://broker.emqx.io:8084/mqtt"];
+const LIBS=["https://cdn.jsdelivr.net/npm/mqtt@5.16.1/dist/mqtt.min.js","https://unpkg.com/mqtt@5.16.1/dist/mqtt.min.js"];
+const Net={clients:[],up:new Set(),seen:new Set(),room:null,handler:null,status:null,
+  async start(room,onMsg,onStatus){
+    this.room=room;this.handler=onMsg;this.status=onStatus;onStatus&&onStatus();
+    if(typeof mqtt==="undefined"){for(const u of LIBS){try{await loadScript(u);if(typeof mqtt!=="undefined")break}catch(e){}}}
+    if(typeof mqtt==="undefined"){onStatus&&onStatus();return}
+    const topic="solvable-ou-pas/v1/"+room+"/#";
+    BROKERS.forEach((url,i)=>{
+      let c;try{c=mqtt.connect(url,{clientId:"sop_"+uid().slice(0,16),clean:true,connectTimeout:8000,reconnectPeriod:2500,keepalive:30})}catch(e){return}
+      this.clients.push(c);
+      c.on("connect",()=>{this.up.add(i);c.subscribe(topic,{qos:1});onStatus&&onStatus()});
+      c.on("close",()=>{this.up.delete(i);onStatus&&onStatus()});
+      c.on("offline",()=>{this.up.delete(i);onStatus&&onStatus()});
+      c.on("error",()=>{});
+      c.on("message",(t,m)=>{let d;try{d=JSON.parse(m.toString())}catch(e){return}
+        const key=t+"|"+(d&&d.id);if(d&&d.id){if(this.seen.has(key))return;this.seen.add(key);if(this.seen.size>4000)this.seen.clear()}
+        const sub=t.split("/").slice(3);this.handler&&this.handler(sub,d)});
+    });
+  },
+  get online(){return this.up.size>0},
+  pub(sub,obj,retain){if(!this.room)return;const d=Object.assign({id:uid(),t:Date.now()},obj);const t="solvable-ou-pas/v1/"+this.room+"/"+sub;const s=JSON.stringify(d);
+    this.clients.forEach((c,i)=>{if(this.up.has(i))try{c.publish(t,s,{qos:1,retain:!!retain})}catch(e){}})}
+};
+function netLabel(el,extra){if(typeof mqtt==="undefined"&&!Net.online){el.className="net off";el.textContent=Net.room?"Connexion…":"Hors ligne";return}
+  el.className="net "+(Net.online?"on":"off");el.textContent=Net.online?"En direct"+(extra||""):"Hors ligne · mode secours"}
+
+// ---------------------------------------------------------------- routage
+const VIEWS=["vChoose","vSalle","vRegie","vPlayer","vCorr"];
+function show(v){VIEWS.forEach(x=>$(x).classList.toggle("hidden",x!==v))}
+function route(){
+  const h=(location.hash||"").slice(1);
+  let m=["joueur","salle","regie","corrige"].includes(h)?h:(h==="presentateur"?"salle":(store.get("sop3-mode")||""));
+  if(m==="joueur"){show("vPlayer");Player.init()}
+  else if(m==="salle"){show("vSalle");Salle.init()}
+  else if(m==="regie"){show("vRegie");Regie.init()}
+  else if(m==="corrige"){show("vCorr");initCorr()}
+  else show("vChoose");
+}
+$("vChoose").addEventListener("click",e=>{const b=e.target.closest("button[data-go]");if(!b)return;store.set("sop3-mode",b.dataset.go);location.hash=b.dataset.go;route()});
+
+// ---------------------------------------------------------------- corrigé
+let corrDone=false;
+function initCorr(){if(corrDone)return;corrDone=true;
+  $("corrList").innerHTML=Q.map(x=>`<div class="item"><h3><b></b><span class="num">code ${x.c}</span></h3><p class="q"></p><p class="ok"></p><p class="w"></p></div>`).join("");
+  [...$("corrList").children].forEach((el,i)=>{const x=Q[i];el.querySelector("b").textContent=lab(x)+" · "+x.o.length+" réponses";el.querySelector(".q").textContent=x.q;el.querySelector(".ok").textContent="Réponse "+L[x.k]+" : "+x.o[x.k];el.querySelector(".w").textContent=x.w+" ("+x.s+")"});
+}
+
+// ================================================================ ÉCRAN SALLE (autorité du jeu)
+const Salle={S:null,ok:false,tick:null,
+  fresh(){return{room:newCode(),seq:0,phase:"lobby",order:MAIN.slice(),qi:0,used:[],teams:{},ans:{},res:{},agg:[],t0:0,manual:{}}},
+  save(){store.set("sop3-salle",this.S)},
+  q(){return BY[this.S.order[this.S.qi]]},
+  init(){
+    if(!this.ok){this.ok=true;
+      this.S=store.get("sop3-salle");if(!this.S||!this.S.room)this.S=this.fresh();
+      const S=this.S;
+      $("cMain").addEventListener("click",()=>this.exec("main"));
+      $("cBoard").addEventListener("click",()=>this.exec("board"));
+      $("cRes").addEventListener("click",()=>this.exec("reserve"));
+      this.arm($("cEnd"),"Arrêter le jeu","Confirmer l'arrêt",()=>this.exec("end"));
+      this.arm($("cNew"),"Nouvelle partie","Confirmer : nouvelle partie",()=>{this.S=this.fresh();this.save();location.reload()});
+      $("bRows").addEventListener("click",e=>{const b=e.target.closest("button[data-adj]");if(!b)return;const t=this.S.teams[b.dataset.b];if(!t)return;t.bal=Math.max(0,t.bal+ +b.dataset.adj);this.publish();this.render()});
+      $("bFin").addEventListener("input",e=>{const i=e.target.dataset.i;if(i===undefined)return;this.S.manual[i]=e.target.value===""?null:Math.max(0,parseInt(e.target.value,10)||0);this.save()});
+      document.addEventListener("keydown",e=>{if($("vSalle").classList.contains("hidden")||e.target.tagName==="INPUT")return;if(e.key==="ArrowRight"||e.key==="PageDown"){e.preventDefault();this.exec("main")}});
+      this.tick=setInterval(()=>this.clock(),500);
+      Net.start(S.room,(sub,d)=>this.onMsg(sub,d),()=>{this.netUI();if(Net.online&&!this.pubOnce){this.pubOnce=true;setTimeout(()=>this.publish(),400)}});
+      loadScript("https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js").catch(()=>{}).finally(()=>this.qrs());
+      setTimeout(()=>{this.publish()},1500);
+    }
+    this.render();
+  },
+  arm(btn,a,b,fn){let armed=false;btn.addEventListener("click",()=>{if(!armed){armed=true;btn.textContent=b;setTimeout(()=>{armed=false;btn.textContent=a},4000);return}armed=false;btn.textContent=a;fn()})},
+  qrs(){const u=BASE+"?salle="+this.S.room+"#joueur";qrInto($("qrPlayer"),u);$("qrUrl").textContent=u.replace(/^https?:\/\//,"");qrInto($("qrRegie"),BASE+"?salle="+this.S.room+"#regie",3)},
+  netUI(){const n=Object.keys(this.S.teams).length;netLabel($("sNet"),n?" · "+n+" équipe"+(n>1?"s":""):"");},
+  onMsg(sub,d){const S=this.S;
+    if(sub[0]==="team"){const b=+sub[1];if(!(b>=0&&b<BANKS.length))return;
+      if(!S.teams[b])S.teams[b]={name:"",bal:START,joker:true};
+      S.teams[b].name=String(d.name||"").slice(0,22);this.save();this.render();this.publish()}
+    else if(sub[0]==="ans"){const b=+sub[1];if(!S.teams[b]||!d||d.qid!==(this.q()&&this.q().id))return;
+      if(S.phase!=="q"&&!(S.phase==="stop"&&d.auto))return;
+      S.ans[b]={dist:Array.isArray(d.dist)?d.dist.map(v=>Math.max(0,v|0)):[],jk:!!d.jk,one:Number.isInteger(d.one)?d.one:null,auto:!!d.auto};
+      this.save();this.render();this.publish()}
+    else if(sub[0]==="cmd"){if(d&&d.room===S.room)this.exec(d.c)}
+  },
+  publish(){const S=this.S;S.seq++;this.save();const x=this.q();
+    const st={seq:S.seq,phase:S.phase,qid:x?x.id:null,qi:S.qi,total:S.order.length,next:S.order[S.qi+1]||null,
+      teams:Object.fromEntries(Object.entries(S.teams).map(([b,t])=>[b,{n:t.name,bal:t.bal,jk:t.joker}])),
+      got:Object.keys(S.ans).map(Number),t0:S.t0};
+    if(S.phase==="reveal"||S.phase==="board"||S.phase==="final"){st.res=S.res;st.k=x?x.k:null;st.agg=S.agg}
+    Net.pub("state",st,true);this.netUI()},
+  exec(c){const S=this.S,ph=S.phase;
+    if(c==="main"){
+      if(ph==="lobby"){S.qi=0;this.openQ()}
+      else if(ph==="q"){S.phase="stop"}
+      else if(ph==="stop"){this.reveal()}
+      else if(ph==="reveal"||ph==="board"){if(S.qi>=S.order.length-1)S.phase="final";else{S.qi++;this.openQ()}}
+      else if(ph==="final"){S.phase="board"}
+    }else if(c==="board"){if(ph==="reveal"||ph==="final")S.phase="board";else if(ph==="board")S.phase="reveal";else return}
+    else if(c==="reserve"){if(!(ph==="reveal"||ph==="board"))return;const r=RES.find(x=>!S.used.includes(x));if(!r)return;S.used.push(r);S.order.splice(S.qi+1,0,r);S.qi++;this.openQ()}
+    else if(c==="end"){if(ph==="q"||ph==="stop"){S.ans={}}S.phase="final"}
+    else return;
+    this.save();this.publish();this.render()},
+  openQ(){const S=this.S;S.phase="q";S.ans={};S.res={};S.agg=[];S.t0=Date.now()},
+  reveal(){const S=this.S,x=this.q();S.agg=x.o.map(()=>0);S.res={};
+    for(const [b,t] of Object.entries(S.teams)){
+      const a=S.ans[b],before=t.bal;
+      if(before<=0){S.res[b]={broke:true,win:!!a&&a.one===x.k,before:0,kept:0};continue}
+      if(!a||!a.dist.length){S.res[b]={none:true,before,kept:0};t.bal=0;continue}
+      let dist=a.dist.slice(0,x.o.length);let sum=dist.reduce((p,v)=>p+v,0);
+      if(sum>before){dist=dist.map(()=>0);sum=0}
+      dist.forEach((v,i)=>S.agg[i]+=v);
+      const jk=a.jk&&t.joker&&dist.filter(v=>v>0).length===1&&sum===before;
+      const kept0=dist[x.k]||0;let kept=jk?(kept0>0?kept0*2:0):kept0;
+      if(jk)t.joker=false;
+      t.bal=kept;S.res[b]={before,kept,kept0,jk,win:kept0>0,lost:before-kept0};
+    }
+    S.phase="reveal"},
+  clock(){const S=this.S;const on=S.phase==="q"||S.phase==="stop";$("sClock").classList.toggle("hidden",!on);
+    if(on){const s=Math.max(0,Math.floor((Date.now()-S.t0)/1000));$("sClock").textContent=Math.floor(s/60)+":"+String(s%60).padStart(2,"0")}},
+  render(){const S=this.S,ph=S.phase,x=this.q();
+    ["xLobby","xQ","xBoard"].forEach(id=>$(id).classList.add("hidden"));
+    $("cBoard").classList.toggle("hidden",!(ph==="reveal"||ph==="board"));
+    $("cRes").classList.toggle("hidden",!((ph==="reveal"||ph==="board")&&S.used.length<RES.length));
+    $("cEnd").classList.toggle("hidden",ph==="lobby"||ph==="final");
+    $("cBoard").textContent=ph==="board"?"Revoir la réponse":"Classement";
+    $("sBlk").textContent=(ph==="q"||ph==="stop"||ph==="reveal")?x.b:"Banque TA2SOU · formation comptabilité bancaire";
+    $("lCode").textContent=S.room;
+    const M=$("cMain"),last=S.qi>=S.order.length-1;
+    const teams=Object.entries(S.teams);
+    if(ph==="lobby"){$("xLobby").classList.remove("hidden");
+      $("lCount").textContent=teams.length+" équipe"+(teams.length>1?"s":"")+" connectée"+(teams.length>1?"s":"");
+      $("lTeams").innerHTML=teams.map(([b,t])=>`<span class="chip"><i style="background:${BANKS[b][1]}"></i>${esc(teamName(b,t.name))}</span>`).join("");
+      M.textContent="Lancer la question 1"}
+    else if(ph==="q"||ph==="stop"||ph==="reveal"){$("xQ").classList.remove("hidden");this.paintQ();
+      M.textContent=ph==="q"?"Stop : fin des réponses":ph==="stop"?"Révéler la réponse":(last?"Résultats finaux":"Question suivante")}
+    else if(ph==="board"||ph==="final"){$("xBoard").classList.remove("hidden");this.paintBoard();
+      M.textContent=ph==="final"?"Voir la jauge":(last?"Résultats finaux":"Question suivante")}
+    this.netUI()},
+  paintQ(){const S=this.S,ph=S.phase,x=this.q(),rev=ph==="reveal";
+    $("qNum").textContent=lab(x)+(x.id.startsWith("S")?"":" / "+MAIN.length);
+    $("qNb").textContent=x.o.length+" réponses";$("qBloc").textContent=x.b;$("qText").textContent=x.q;
+    $("qTraps").style.setProperty("--c",x.o.length===3?3:2);
+    const tot=rev?S.agg.reduce((p,v)=>p+v,0):0;
+    const order=x.o.map((_,i)=>i).filter(i=>i!==x.k);
+    $("qTraps").innerHTML=x.o.map((t,i)=>{let cls="",d=0;if(rev){if(i===x.k){cls="win";d=order.length*0.7}else{cls="drop";d=order.indexOf(i)*0.7}}
+      const m=rev?`<span class="money num">${eur(S.agg[i]||0)}<small>${tot?Math.round((S.agg[i]||0)/tot*100):0} % de l'argent</small></span><span class="fill" style="width:${tot?(S.agg[i]||0)/tot*100:0}%"></span>`:"";
+      return `<div class="trap ${cls}" style="--d:${d}s"><span class="L">${L[i]}</span><span class="tx"></span>${m}</div>`}).join("");
+    [...$("qTraps").children].forEach((el,i)=>el.querySelector(".tx").textContent=x.o[i]);
+    if(rev){const w=$("qTraps").querySelector(".win");setTimeout(()=>w&&w.classList.add("done"),(order.length*0.7+0.3)*1000)}
+    const teams=Object.entries(S.teams);const got=Object.keys(S.ans);
+    $("qLive").classList.toggle("hidden",rev);
+    $("qCount").textContent=Net.online?`Réponses reçues : ${got.length} / ${teams.length}`:"Mode secours : les équipes valident sur leur téléphone";
+    $("qTeams").innerHTML=Net.online?teams.map(([b,t])=>`<span class="chip ${S.ans[b]?"ok":""}"><i style="background:${BANKS[b][1]}"></i>${esc(teamName(b,t.name))}</span>`).join(""):"";
+    $("qStop").classList.toggle("hidden",ph!=="stop");
+    $("qAfter").classList.toggle("hidden",!rev);
+    if(rev){$("qAfter").style.setProperty("--d",(order.length*0.7+0.6)+"s");
+      $("qGood").textContent="Réponse "+L[x.k]+".";$("qWhy").textContent=x.w;$("qSrc").textContent="Source : support de cours, "+x.s;
+      $("qRes").innerHTML=teams.map(([b,t])=>{const r=S.res[b]||{};let c="",v="—";
+        if(r.broke){v=r.win?"juste":"faux";c=r.win?"p":"m"}else if(r.none){v="pas de réponse";c="m"}else if(r.before!=null){v=r.kept>0?"garde "+eur(r.kept):"tout perdu";c=r.kept>0?"p":"m"}
+        return `<div class="r"><i style="background:${BANKS[b][1]}"></i><span>${esc(teamName(b,t.name))}</span><em class="${c} num">${v}</em></div>`}).join("");
+      $("qOff").textContent="Mode secours : code "+x.c}
+  },
+  paintBoard(){const S=this.S,fin=S.phase==="final";
+    const manual=!Net.online&&fin;
+    $("bTitle").textContent=fin?"Arrêté des comptes : qui est resté solvable ?":"Classement";
+    $("bManual").classList.toggle("hidden",!manual);
+    let arr=Object.entries(S.teams).map(([b,t])=>({b:+b,n:teamName(b,t.name),v:t.bal}));
+    if(manual){$("bFin").innerHTML=BANKS.map((bk,i)=>`<label><i style="background:${bk[1]}"></i><span>${bk[0]}</span><input class="num" type="number" min="0" step="5000" data-i="${i}" value="${S.manual[i]??""}" placeholder="€"></label>`).join("");
+      arr=BANKS.map((bk,i)=>({b:i,n:"Banque "+bk[0],v:S.manual[i]!=null?Math.round(S.manual[i]/LIASSE):null})).filter(t=>t.v!=null)}
+    arr.sort((a,b)=>b.v-a.v);
+    const p=[arr[1],arr[0],arr[2]].filter(Boolean);
+    $("bPod").innerHTML=p.map(t=>`<div class="${t===arr[0]?"first":""}"><span>${t===arr[0]?"1re":t===arr[1]?"2e":"3e"} place</span><b><i style="background:${BANKS[t.b][1]}"></i>${esc(t.n)}</b><span class="num">${eur(t.v)}</span></div>`).join("");
+    const hi=Math.max(START*2,...arr.map(t=>t.v));
+    $("bRows").innerHTML=arr.map(t=>{const w=Math.max(t.v/hi*100,.5);return `<div class="row"><div class="nm"><i style="background:${BANKS[t.b][1]}"></i>${esc(t.n)}</div><div class="tr"><div class="fl" style="width:${w}%;background:${BANKS[t.b][1]}"></div><div class="v num" style="left:${w}%">${eur(t.v)}${t.v===0?" · faillite":""}</div></div>${manual?"":`<div class="adj"><button type="button" data-adj="-1" data-b="${t.b}" aria-label="Retirer une liasse">−</button><button type="button" data-adj="1" data-b="${t.b}" aria-label="Ajouter une liasse">+</button></div>`}</div>`}).join("");
+  }
+};
+
+// ================================================================ RÉGIE (téléphone d'un présentateur)
+const Regie={ok:false,room:null,st:null,tick:null,
+  init(){if(this.ok)return;this.ok=true;
+    this.room=(params.get("salle")||store.get("sop3-regie")||"").toUpperCase();
+    $("rCodeGo").addEventListener("click",()=>{const v=$("rCodeIn").value.trim().toUpperCase();if(v.length===5){store.set("sop3-regie",v);this.room=v;this.connect()}});
+    $("rMainB").addEventListener("click",()=>this.cmd("main"));
+    $("rBoard").addEventListener("click",()=>this.cmd("board"));
+    $("rRes").addEventListener("click",()=>this.cmd("reserve"));
+    let armed=false;$("rEnd").addEventListener("click",()=>{const b=$("rEnd");if(!armed){armed=true;b.textContent="Confirmer";setTimeout(()=>{armed=false;b.textContent="Arrêter le jeu"},4000);return}armed=false;b.textContent="Arrêter le jeu";this.cmd("end")});
+    if(this.room)this.connect();else $("rJoin").classList.remove("hidden");
+  },
+  connect(){$("rJoin").classList.add("hidden");$("rMain").classList.remove("hidden");$("rDock").classList.remove("hidden");$("rCode").textContent=this.room;
+    Net.start(this.room,(sub,d)=>{if(sub[0]==="state"&&d&&(!this.st||d.seq>=this.st.seq||d.seq<5)){this.st=d;this.render()}},()=>{netLabel($("rNet"));this.render()});
+    this.tick=setInterval(()=>this.clock(),1000);this.render()},
+  cmd(c){Net.pub("cmd",{c,room:this.room},false);$("rMainB").disabled=true;setTimeout(()=>{$("rMainB").disabled=false},700)},
+  clock(){const s=this.st;if(s&&(s.phase==="q"||s.phase==="stop")){const t=Math.max(0,Math.floor((Date.now()-s.t0)/1000));$("rTime").textContent=Math.floor(t/60)+":"+String(t%60).padStart(2,"0")+" depuis le lancement"}else $("rTime").textContent=""},
+  render(){const s=this.st;netLabel($("rNet"));
+    if(!s){$("rPhase").textContent="En attente de l'écran salle";$("rQ").textContent="Ouvrez l'écran salle sur l'ordinateur projeté.";$("rMainB").textContent="…";$("rMainB").disabled=true;return}
+    $("rMainB").disabled=false;
+    const PH={lobby:"Accueil",q:"Réponses ouvertes",stop:"Réponses closes",reveal:"Réponse révélée",board:"Classement",final:"Fin de partie"};
+    $("rPhase").textContent=PH[s.phase]||s.phase;
+    const x=s.qid?BY[s.qid]:null,last=s.qi>=s.total-1;
+    const show=s.phase==="lobby"?BY[MAIN[0]]:x;
+    $("rLab").textContent=show?(s.phase==="lobby"?"Première question · ":"")+lab(show)+" · "+show.o.length+" réponses":"";
+    $("rQ").textContent=show?show.q:"";
+    $("rOpts").innerHTML=show?show.o.map((t,i)=>{const pc=s.agg&&s.phase!=="q"&&s.phase!=="stop"?Math.round((s.agg[i]||0)/Math.max(1,s.agg.reduce((p,v)=>p+v,0))*100)+" %":"";return `<div class="ropt ${i===show.k?"good":""}"><b>${L[i]}</b><span>${esc(t)}</span><span class="pc">${pc}</span></div>`}).join(""):"";
+    $("rWhy").textContent=show?show.w:"";$("rSrc").textContent=show?"Source : support de cours, "+show.s+" · code secours "+show.c:"";
+    const teams=Object.entries(s.teams||{});const got=new Set((s.got||[]).map(String));
+    $("rCount").textContent=s.phase==="q"||s.phase==="stop"?`Réponses reçues : ${got.size} / ${teams.length}`:`${teams.length} équipe${teams.length>1?"s":""}`;
+    $("rTeams").innerHTML=teams.map(([b,t])=>`<span class="chip ${(s.phase==="q"||s.phase==="stop")&&got.has(b)?"ok":""}"><i style="background:${BANKS[b][1]}"></i>${esc(teamName(b,t.n))} · ${eur(t.bal)}</span>`).join("");
+    const nx=s.phase==="lobby"?MAIN[1]:s.next;$("rNext").textContent=nx?lab(BY[nx])+" : "+BY[nx].q:"Aucune : c'est la dernière.";
+    const lbl={lobby:"Lancer la question 1",q:"Stop : fin des réponses",stop:"Révéler la réponse",reveal:last?"Résultats finaux":"Question suivante",board:last?"Résultats finaux":"Question suivante",final:"Voir la jauge"};
+    $("rMainB").textContent=lbl[s.phase]||"…";
+    $("rRes").classList.toggle("hidden",!(s.phase==="reveal"||s.phase==="board"));
+    $("rBoard").classList.toggle("hidden",!(s.phase==="reveal"||s.phase==="board"||s.phase==="final"));
+  }
+};
+
+// ================================================================ JOUEUR
+const Player={ok:false,P:null,st:null,taken:{},code:"",watchdog:null,
+  fresh(){return{room:null,bank:null,name:"",mode:"live",solo:{bal:START,joker:true,qid:"1",hist:[]},qid:null,dist:{},jk:false,one:null,sent:false,lockedQ:null,lastRes:null}},
+  save(){store.set("sop3-player",this.P)},
+  init(){if(this.ok){this.render();return}this.ok=true;
+    this.P=store.get("sop3-player")||this.fresh();const P=this.P;
+    const r=(params.get("salle")||"").toUpperCase();
+    if(r&&r!==P.room){const keepSolo=P.solo;Object.assign(P,this.fresh());P.room=r;P.solo=keepSolo}
+    if(params.get("salle"))P.mode="live";
+    this.save();
+    $("pickGrid").innerHTML=BANKS.map((b,i)=>`<button type="button" data-i="${i}" style="background:${b[1]};color:${b[2]}">Banque ${b[0]}</button>`).join("");
+    $("pKeys").innerHTML=["1","2","3","4","5","6","7","8","9","⌫","0","OK"].map(k=>`<button type="button" data-k="${k}">${k}</button>`).join("");
+    this.bind();
+    if(P.mode==="live"&&P.room)this.connect();
+    this.render();
+  },
+  connect(){const P=this.P;
+    Net.start(P.room,(sub,d)=>this.onMsg(sub,d),()=>this.render());
+    clearTimeout(this.watchdog);this.watchdog=setTimeout(()=>this.render(),9000)},
+  onMsg(sub,d){const P=this.P;
+    if(sub[0]==="team"){this.taken[sub[1]]=d.name||"";if(!P.bank&&P.bank!==0)this.render();return}
+    if(sub[0]!=="state"||!d)return;
+    if(this.st&&d.seq<this.st.seq&&d.seq>=5)return;
+    const prev=this.st;this.st=d;
+    if(d.teams)Object.keys(d.teams).forEach(b=>{this.taken[b]=d.teams[b].n||""});
+    if(d.qid!==P.qid&&(d.phase==="q")){P.qid=d.qid;P.dist={};P.jk=false;P.one=null;P.sent=false;P.lockedQ=null}
+    if(d.phase==="stop"&&P.qid===d.qid&&P.bank!=null&&!P.sent&&P.lockedQ!==d.qid){this.send(true)}
+    if(d.phase==="stop"||d.phase==="reveal")P.lockedQ=d.qid;
+    if(P.bank!=null&&d.teams&&!d.teams[P.bank]&&Net.online)this.join();
+    this.save();this.render();
+  },
+  join(){const P=this.P;Net.pub("team/"+P.bank,{name:P.name},true)},
+  send(auto){const P=this.P,x=BY[P.qid];if(!x)return;const bal=this.bal();
+    const dist=x.o.map((_,i)=>P.dist[i]||0);
+    Net.pub("ans/"+P.bank,{qid:P.qid,dist:bal>0?dist:[],jk:P.jk,one:bal<=0?P.one:null,auto:!!auto},true);P.sent=true;this.save()},
+  bal(){const P=this.P;if(P.mode==="solo")return P.solo.bal;const t=this.st&&this.st.teams&&this.st.teams[P.bank];return t?t.bal:START},
+  joker(){const P=this.P;if(P.mode==="solo")return P.solo.joker;const t=this.st&&this.st.teams&&this.st.teams[P.bank];return t?t.jk:true},
+  placed(){return Object.values(this.P.dist).reduce((a,b)=>a+b,0)},
+  bind(){const self=this;
+    $("pCodeGo").addEventListener("click",()=>{const v=$("pCodeIn").value.trim().toUpperCase();if(v.length!==5)return;Object.assign(this.P,{room:v,mode:"live"});this.save();this.connect();this.render()});
+    $("pSoloA").addEventListener("click",()=>{this.P.mode="solo";this.save();this.render()});
+    $("pickGrid").addEventListener("click",e=>{const t=e.target.closest("button");if(!t||t.disabled)return;this.pick=+t.dataset.i;[...$("pickGrid").children].forEach(b=>b.classList.toggle("sel",b===t));$("pEnter").disabled=false});
+    $("pEnter").addEventListener("click",()=>{if(this.pick==null)return;const P=this.P;P.bank=this.pick;P.name=$("pName").value.trim().slice(0,22);this.save();if(P.mode==="live")this.join();this.render()});
+    $("pAns").addEventListener("click",e=>{const P=this.P;if(this.isLocked())return;
+      const one=e.target.closest("[data-one]");if(one){P.one=+one.dataset.one;P.sent=false;this.save();this.render();return}
+      const t=e.target.closest("button");if(!t)return;const bal=this.bal(),rest=bal-this.placed();
+      if(t.dataset.p!==undefined){const i=+t.dataset.p;if(rest>0)P.dist[i]=(P.dist[i]||0)+1}
+      if(t.dataset.m!==undefined){const i=+t.dataset.m;if(P.dist[i])P.dist[i]--}
+      if(t.dataset.all!==undefined){const i=+t.dataset.all;P.dist={};P.dist[i]=bal}
+      P.sent=false;this.save();this.render()});
+    $("pJoker").addEventListener("click",()=>{if(!this.joker()||this.isLocked())return;this.P.jk=!this.P.jk;this.P.sent=false;this.save();this.render()});
+    $("pGo").addEventListener("click",()=>this.go());
+    $("pKeys").addEventListener("click",e=>{const t=e.target.closest("button");if(!t)return;const k=t.dataset.k;
+      if(k==="⌫")this.code=this.code.slice(0,-1);else if(k==="OK"){this.soloCode();return}else if(this.code.length<2)this.code+=k;
+      $("pCd").classList.remove("err");this.paintCode()});
+    $("pMenu").addEventListener("click",()=>this.menu());
+    $("pChg").addEventListener("click",()=>this.sheet(`<h3>Quelle question est à l'écran ?</h3><div class="qgrid">${Q.map(x=>`<button type="button" data-q="${x.id}" class="${x.id===this.P.solo.qid?"cur":""}">${x.id}</button>`).join("")}</div><div class="row2"><button type="button" data-close="1">Fermer</button></div>`));
+    $("pSheet").addEventListener("click",e=>{if(e.target.id==="pSheet")$("pSheet").classList.add("hidden")});
+    $("pSheetIn").addEventListener("click",e=>this.sheetClick(e));
+  },
+  isLocked(){const P=this.P,s=this.st;if(P.mode==="solo")return P.solo.stage==="lock";return !s||s.phase!=="q"||s.qid!==P.qid},
+  go(){const P=this.P;if(this.showEnd){this.showEnd=false;this.render();return}
+    if(P.mode==="solo"){const S=P.solo;
+      if(!S.stage||S.stage==="play"){S.stage="lock";this.code="";this.save();this.render();scrollTo(0,0)}
+      else if(S.stage==="lock")this.soloCode();
+      else if(S.stage==="res"){const ix=MAIN.indexOf(S.qid);if(ix>=0&&ix<MAIN.length-1)this.soloQ(MAIN[ix+1]);else if(S.qid.startsWith("S")){const back=S.hist.slice().reverse().find(h=>!h.q.startsWith("S"));this.soloQ(MAIN[Math.min((back?MAIN.indexOf(back.q):-1)+1,MAIN.length-1)])}else{S.stage="end";this.save();this.render()}}
+      else if(S.stage==="end"){S.stage="res";this.save();this.render()}
+      return}
+    if(this.st&&this.st.phase==="q"&&!this.isLocked()){this.send(false);this.render()}
+  },
+  soloQ(id){const P=this.P;P.solo.qid=id;P.solo.stage="play";P.dist={};P.jk=false;P.one=null;this.code="";this.save();this.render();scrollTo(0,0)},
+  soloCode(){const P=this.P,S=P.solo,x=BY[S.qid];
+    if(this.code!==x.c){$("pCd").classList.remove("err");void $("pCd").offsetWidth;$("pCd").classList.add("err");this.code="";this.paintCode();return}
+    const broke=S.bal<=0,before=S.bal;let kept0=0,kept=0,win=false;
+    if(broke)win=P.one===x.k;else{kept0=P.dist[x.k]||0;win=kept0>0;kept=P.jk?(win?kept0*2:0):kept0;if(P.jk)S.joker=false;S.bal=kept}
+    P.lastRes={k:x.k,win,kept,before,lost:before-kept0,jk:P.jk&&!broke,broke};S.hist.push({q:x.id,after:S.bal});S.stage="res";this.code="";this.save();this.render();scrollTo(0,0)},
+  paintCode(){const s=$("pCd").children;s[0].textContent=this.code[0]||"";s[1].textContent=this.code[1]||"";if(this.P.mode==="solo"&&this.P.solo.stage==="lock")$("pGo").disabled=this.code.length!==2},
+  menu(){const P=this.P;const solo=P.mode==="solo";
+    this.sheet(`<h3>Menu</h3><div class="row2"><button type="button" data-end="1">Mon solde final</button><button type="button" data-team="1">Changer de banque</button></div>
+    ${solo?`<p class="mut" style="margin-top:16px">Corriger le solde (avec un présentateur) :</p><div class="row2"><button type="button" data-adj="-1">− 1 liasse</button><b class="num" id="adjV">${eur(P.solo.bal)}</b><button type="button" data-adj="1">+ 1 liasse</button></div>`:`<p class="mut" style="margin-top:14px">Partie ${esc(P.room||"")} · ${Net.online?"connecté":"hors ligne"}</p>`}
+    <div class="row2"><button type="button" data-mode="1">${solo?"Revenir au mode connecté":"Passer en mode secours (sans connexion)"}</button><button type="button" data-close="1">Fermer</button></div>`)},
+  sheet(h){$("pSheetIn").innerHTML=h;$("pSheet").classList.remove("hidden")},
+  sheetClick(e){const t=e.target.closest("button");if(!t)return;const P=this.P;const close=()=>$("pSheet").classList.add("hidden");
+    if(t.dataset.close)close();
+    if(t.dataset.q){close();this.soloQ(t.dataset.q)}
+    if(t.dataset.end){close();this.showEnd=true;this.render()}
+    if(t.dataset.team){close();P.bank=null;this.save();this.render()}
+    if(t.dataset.adj){P.solo.bal=Math.max(0,P.solo.bal+ +t.dataset.adj);P.dist={};this.save();$("adjV").textContent=eur(P.solo.bal);this.render()}
+    if(t.dataset.mode){close();if(P.mode==="solo"){if(P.room){P.mode="live";this.save();if(!Net.room)this.connect()}else{P.mode="live";P.room=null}}else{P.mode="solo";P.solo.stage=P.solo.stage||"play"}this.save();this.render()}
+  },
+  render(){const P=this.P;if(!P)return;
+    const needCode=P.mode==="live"&&!P.room;
+    const inJoin=needCode||P.bank==null;
+    $("pJoin").classList.toggle("hidden",!inJoin);$("pGame").classList.toggle("hidden",inJoin);
+    $("pCodeBox").classList.toggle("hidden",!needCode);$("pPickBox").classList.toggle("hidden",needCode||P.bank!=null);
+    if(inJoin){if(!needCode){[...$("pickGrid").children].forEach((b,i)=>{b.disabled=P.mode==="live"&&this.taken[i]!==undefined&&i!==P.bank});
+      $("pPickNet").textContent=P.mode==="live"?(Net.online?"Connecté à la partie "+P.room:"Connexion à la partie "+P.room+"…"):"Mode secours, sans connexion"}return}
+    const b=BANKS[P.bank];
+    document.documentElement.style.setProperty("--team",b[1]);document.documentElement.style.setProperty("--teamInk",b[2]);
+    $("pTeam").textContent=teamName(P.bank,P.name);
+    const bal=this.bal(),broke=bal<=0,jkAv=this.joker();
+    $("pBal").textContent=eur(bal);
+    $("pSub").textContent=broke?"Faillite : vous continuez pour apprendre":bal+" liasse"+(bal>1?"s":"")+" de 5 000 €"+(jkAv?" · joker disponible":"");
+    const nb=$("pNetBar");
+    if(P.mode==="solo"){nb.classList.remove("hidden","off");nb.textContent="Mode secours : tapez le code affiché à l'écran à chaque révélation"}
+    else if(!Net.online){nb.classList.remove("hidden");nb.classList.add("off");nb.textContent="Connexion à la partie en cours… Si rien ne bouge, Menu → mode secours"}
+    else nb.classList.add("hidden");
+    ["pWait","pQcard","pPlay","pLock","pRes","pEnd"].forEach(id=>$(id).classList.add("hidden"));
+    $("pChg").classList.toggle("hidden",P.mode!=="solo");
+    $("pCodeZone").classList.add("hidden");
+    const G=$("pGo"),left=$("pLeft");G.classList.remove("hidden");
+    if(this.showEnd){this.paintEnd();left.innerHTML="<b>Solde à annoncer</b>montrez cet écran si besoin";G.textContent="Revenir";G.disabled=false;return}
+    if(P.mode==="solo")return this.renderSolo();
+    const s=this.st;
+    if(!s||s.phase==="lobby"){$("pWait").classList.remove("hidden");$("pWaitTx").textContent=Net.online?"Vous êtes dans la partie. Le présentateur va lancer la première question.":"Connexion à la partie…";left.innerHTML="<b>En attente</b>";G.classList.add("hidden");return}
+    if(s.phase==="board"||s.phase==="final"){$("pWait").classList.remove("hidden");
+      const arr=Object.entries(s.teams||{}).sort((a,b)=>b[1].bal-a[1].bal);const rk=arr.findIndex(([k])=>+k===P.bank)+1;
+      $("pWait").querySelector("b").textContent=s.phase==="final"?"Partie terminée":"Classement à l'écran";$("pWaitTx").textContent=rk?`Votre banque est ${rk}${rk===1?"re":"e"} sur ${arr.length} avec ${eur(bal)}.`:"";left.innerHTML="<b>Regardez l'écran</b>";G.classList.add("hidden");return}
+    const x=BY[s.qid];if(!x){return}
+    $("pQcard").classList.remove("hidden");$("pLab").textContent=lab(x)+" · "+x.o.length+" réponses";$("pQ").textContent=x.q;
+    if(s.phase==="q"&&P.qid===s.qid){
+      $("pPlay").classList.remove("hidden");this.paintAns(x,broke,false);
+      if(broke){left.innerHTML=P.sent?"<b>Réponse envoyée</b>vous pouvez encore changer":"<b>Choisissez une réponse</b>sans argent, pour apprendre";G.textContent=P.sent?"Renvoyer":"Envoyer";G.disabled=P.one===null||P.sent}
+      else{const rest=bal-this.placed(),used=Object.values(P.dist).filter(v=>v>0).length;let ok=rest===0,msg;
+        if(rest>0)msg=`<b class="num">${rest} liasse${rest>1?"s":""} à placer</b>${eur(rest)} restants`;
+        else if(P.jk&&used!==1){ok=false;msg="<b>Double ou rien</b>tout doit être sur une seule réponse"}
+        else msg=P.sent?"<b>Réponse envoyée ✓</b>modifiable jusqu'au Stop":"<b>Tout est placé</b>validez votre répartition";
+        left.innerHTML=msg;G.textContent=P.sent?"Envoyé ✓":"Valider";G.disabled=!ok||P.sent}
+      return}
+    if(s.phase==="stop"||(s.phase==="q"&&P.qid!==s.qid)){
+      $("pLock").classList.remove("hidden");$("pLockT").textContent=s.phase==="stop"?"Réponses closes":"Question en cours";
+      $("pLockList").innerHTML=broke?(P.one!=null?`<li><span>Réponse choisie</span><b>${L[P.one]}</b></li>`:"<li><span>Pas de réponse</span></li>"):x.o.map((t,i)=>`<li><span>Réponse ${L[i]}</span><b class="num">${eur(P.dist[i]||0)}</b></li>`).join("")+(P.jk?"<li><span>Double ou rien</span><b>activé</b></li>":"");
+      left.innerHTML="<b>Plus personne ne peut miser</b>attendez la révélation";G.classList.add("hidden");return}
+    if(s.phase==="reveal"){const r=(s.res||{})[P.bank]||{};$("pRes").classList.remove("hidden");
+      let cls="neu",lbl="",big="",tx="";
+      if(r.broke){cls=r.win?"win":"lose";big=r.win?"Bien joué !":"Raté";tx="Vous êtes en faillite : la réponse ne rapporte rien, mais vous apprenez."}
+      else if(r.none){cls="lose";lbl="Pas de réponse envoyée";big=eur(0);tx="Les liasses non placées sont perdues."}
+      else{cls=r.kept>0?"win":"lose";lbl=r.kept>0?"Il vous reste":"Tout est tombé dans la trappe";big=eur(r.kept||0);tx=r.jk?(r.kept>0?"Double ou rien réussi : votre argent est doublé.":"Double ou rien raté."):("Vous aviez "+eur(r.before||0)+" ; "+eur(r.lost||0)+" sont tombés dans la trappe.")}
+      $("pRes").innerHTML=`<div class="resx ${cls}"><p>Bonne réponse : ${L[s.k]}</p><div class="lbl"></div><div class="big num"></div><p class="tx"></p></div>`;
+      $("pRes").querySelector(".lbl").textContent=lbl;$("pRes").querySelector(".big").textContent=big;$("pRes").querySelector(".tx").textContent=tx;
+      left.innerHTML="<b>Écoutez l'explication</b>la question suivante arrive";G.classList.add("hidden");return}
+  },
+  paintAns(x,broke,locked){const P=this.P;
+    if(broke){$("pAns").innerHTML=x.o.map((t,i)=>`<div class="a pickone ${P.one===i?"has":""}" data-one="${i}" role="button" tabindex="0"><div class="tx"><b>${L[i]}</b><span></span></div></div>`).join("");
+      [...$("pAns").children].forEach((el,i)=>el.querySelector("span").textContent=x.o[i]);$("pJoker").classList.add("hidden");return}
+    $("pAns").innerHTML=x.o.map((t,i)=>{const n=P.dist[i]||0;return `<div class="a ${n?"has":""} ${locked?"locked":""}"><div class="tx"><b>${L[i]}</b><span></span></div>
+      <div class="ctrl"><button type="button" data-m="${i}" aria-label="Retirer une liasse de ${L[i]}">−</button><div class="v"><b class="num">${eur(n)}</b><small>${n} liasse${n>1?"s":""}</small></div><button type="button" data-p="${i}" aria-label="Ajouter une liasse sur ${L[i]}">+</button><button type="button" class="all" data-all="${i}">Tout ici</button></div>
+      <div class="stack">${"<i></i>".repeat(Math.min(n,60))}</div></div>`}).join("");
+    [...$("pAns").children].forEach((el,i)=>el.querySelector(".tx span").textContent=x.o[i]);
+    const J=$("pJoker"),av=this.joker();J.classList.remove("hidden");J.disabled=!av;J.classList.toggle("on",P.jk);
+    $("pJkTx").textContent=av?"(une fois) : tout sur une réponse, gain doublé si c'est juste":"déjà utilisé"},
+  renderSolo(){const P=this.P,S=P.solo,x=BY[S.qid],G=$("pGo"),left=$("pLeft"),broke=S.bal<=0;S.stage=S.stage||"play";
+    if(S.stage==="end"){this.paintEnd();left.innerHTML="<b>Solde à annoncer</b>";G.textContent="Revenir";G.disabled=false;return}
+    $("pQcard").classList.remove("hidden");$("pLab").textContent=lab(x)+" · "+x.o.length+" réponses";$("pQ").textContent=x.q;
+    if(S.stage==="play"){$("pPlay").classList.remove("hidden");this.paintAns(x,broke,false);
+      if(broke){left.innerHTML="<b>Choisissez une réponse</b>sans argent";G.textContent="Valider";G.disabled=P.one===null;return}
+      const rest=S.bal-this.placed(),used=Object.values(P.dist).filter(v=>v>0).length;let ok=rest===0,msg;
+      if(rest>0)msg=`<b class="num">${rest} liasse${rest>1?"s":""} à placer</b>${eur(rest)} restants`;else if(P.jk&&used!==1){ok=false;msg="<b>Double ou rien</b>tout sur une seule réponse"}else msg="<b>Tout est placé</b>validez avant le Stop";
+      left.innerHTML=msg;G.textContent="Valider";G.disabled=!ok;return}
+    if(S.stage==="lock"){$("pLock").classList.remove("hidden");$("pLockT").textContent="Répartition verrouillée";$("pCodeZone").classList.remove("hidden");
+      $("pLockList").innerHTML=broke?`<li><span>Réponse choisie</span><b>${L[P.one]}</b></li>`:x.o.map((t,i)=>`<li><span>Réponse ${L[i]}</span><b class="num">${eur(P.dist[i]||0)}</b></li>`).join("");
+      this.paintCode();left.innerHTML="<b>En attente du code</b>affiché à la révélation";G.textContent="OK";G.disabled=this.code.length!==2;return}
+    if(S.stage==="res"){const r=P.lastRes||{};$("pRes").classList.remove("hidden");
+      $("pRes").innerHTML=`<div class="resx ${r.win?"win":"lose"}"><p>Bonne réponse : ${L[r.k]}</p><div class="big num"></div><p class="tx"></p></div>`;
+      $("pRes").querySelector(".big").textContent=r.broke?(r.win?"Bien joué !":"Raté"):eur(r.kept);
+      $("pRes").querySelector(".tx").textContent=r.broke?"Faillite : la réponse ne rapporte rien.":r.jk?(r.win?"Double ou rien réussi.":"Double ou rien raté."):"Il vous reste "+eur(r.kept)+".";
+      const ix=MAIN.indexOf(S.qid),nxt=S.qid.startsWith("S")||(ix>=0&&ix<MAIN.length-1);left.innerHTML=nxt?"<b>Question terminée</b>":"<b>Dernière question</b>";G.textContent=nxt?"Question suivante":"Fin de partie";G.disabled=false}
+  },
+  paintEnd(){const P=this.P,bal=this.bal();$("pEnd").classList.remove("hidden");
+    $("pEnd").innerHTML=`<div class="resx ${bal>0?"win":"lose"}"><p>Solde final</p><div class="big num">${eur(bal)}</div><p></p></div>`+(P.mode==="solo"?`<div class="hist"><b>Historique</b><ul style="list-style:none;padding:0;margin:6px 0 0">${P.solo.hist.map(h=>`<li><span>Q ${esc(h.q)}</span><b class="num">${eur(h.after)}</b></li>`).join("")}</ul></div>`:"");
+    $("pEnd").querySelector(".resx p:last-child").textContent=teamName(P.bank,P.name)}
+};
+
+window.addEventListener("hashchange",route);
+route();
+}
+</script>
+</body>
+</html>
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Solvable ou pas ?</title>
 <meta name="claude:search" content="Jeu de formation en comptabilité bancaire inspiré des jeux télévisés où l'on répartit son argent sur les réponses. Le présentateur projette les questions, les équipes répartissent leurs liasses de 5 000 € sur leur téléphone, seules les liasses posées sur la bonne réponse restent. Une seule page avec mode présentateur, mode joueur par QR code et corrigé.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700;800&display=swap" rel="stylesheet">
