@@ -96,6 +96,7 @@ input{font:inherit}
         <p class="lead" style="margin-bottom:4px">Formation des équipes comptables de la banque TA2SOU</p>
         <h1 class="h1">100 000 € par équipe. Une seule réponse garde l'argent.</h1>
         <p class="lead">À chaque question, chaque équipe répartit toutes ses liasses sur les réponses. Celles posées sur une mauvaise réponse tombent dans la trappe.</p>
+        <div class="tfnote"><svg viewBox="0 0 120 150" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><g stroke="#14361f" stroke-width="1.4"><g transform="rotate(-38 22 40)"><rect x="4" y="30" width="36" height="19" rx="2" fill="#3fa56a"/><rect x="7" y="26" width="36" height="19" rx="2" fill="#4fbf7b"/></g><g transform="rotate(-12 26 34)"><rect x="8" y="20" width="36" height="19" rx="2" fill="#5ccc88"/><text x="26" y="34" font-size="12" font-weight="800" text-anchor="middle" fill="#eafff1" stroke="none" font-family="Geist,system-ui,sans-serif">€</text></g><g transform="rotate(38 98 40)"><rect x="80" y="30" width="36" height="19" rx="2" fill="#3fa56a"/><rect x="77" y="26" width="36" height="19" rx="2" fill="#4fbf7b"/></g><g transform="rotate(12 94 34)"><rect x="76" y="20" width="36" height="19" rx="2" fill="#5ccc88"/><text x="94" y="34" font-size="12" font-weight="800" text-anchor="middle" fill="#eafff1" stroke="none" font-family="Geist,system-ui,sans-serif">€</text></g></g><path d="M42 104 L24 60" stroke="#1f2a44" stroke-width="13" stroke-linecap="round"/><path d="M78 104 L96 60" stroke="#1f2a44" stroke-width="13" stroke-linecap="round"/><circle cx="24" cy="56" r="7.5" fill="#f2c39f"/><circle cx="96" cy="56" r="7.5" fill="#f2c39f"/><path d="M28 150 L35 104 Q60 90 85 104 L92 150 Z" fill="#1f2a44"/><path d="M49 99 L60 124 L71 99 Z" fill="#fff"/><path d="M57 102 L63 102 L67 126 L61 133 L55 125 Z" fill="#ff4f00" transform="rotate(14 61 112)"/><rect x="54" y="86" width="12" height="12" fill="#e9b48f"/><circle cx="38.5" cy="70" r="5" fill="#e9b48f"/><circle cx="81.5" cy="70" r="5" fill="#e9b48f"/><circle cx="60" cy="68" r="22" fill="#f2c39f"/><path d="M38 64 Q38 40 62 41 Q84 42 83 63 Q78 50 64 51 Q50 49 38 64 Z" fill="#3b2a1e"/><path d="M52 45 Q64 30 79 42 Q68 39 60 48 Z" fill="#3b2a1e"/><path d="M47 60 L55 58 M65 58 L73 60" stroke="#3b2a1e" stroke-width="2.6" stroke-linecap="round"/><ellipse cx="51.5" cy="66" rx="2.6" ry="3.2" fill="#1b1b1b"/><ellipse cx="68.5" cy="66" rx="2.6" ry="3.2" fill="#1b1b1b"/><circle cx="46" cy="74" r="3.6" fill="#f08c7a" opacity=".55"/><circle cx="74" cy="74" r="3.6" fill="#f08c7a" opacity=".55"/><path d="M49 75 Q60 89 71 75 Z" fill="#fff" stroke="#5a2a1a" stroke-width="2" stroke-linejoin="round"/></svg><p><b>Attention au Trader fou !</b> Il passera une fois sur le téléphone de chaque équipe, à un moment différent. Touchez-le avant qu'il ne file (10 secondes) : 5 000 € mis à l'abri.</p></div>
         <div class="code"><span>Code de la partie</span><b class="num" id="lCode">-----</b></div>
         <div><b id="lCount">0 équipe connectée</b></div>
         <div class="chips" id="lTeams"></div>
@@ -168,18 +169,47 @@ input{font:inherit}
 .rows .tr{position:relative;height:26px}
 .rows .fl{position:absolute;top:0;bottom:0;left:0;border-radius:0 8px 8px 0;transition:width .8s}
 .rows .v{position:absolute;top:50%;transform:translateY(-50%);padding-left:10px;font-weight:800;white-space:nowrap}
-.adj{display:flex;gap:4px}
-.adj button{width:36px;height:32px;border-radius:8px;border:1px solid var(--line);background:var(--card);font-weight:700}
 .fin{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:10px}
 .fin label{display:flex;align-items:center;gap:10px;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 12px;font-weight:700}
 .fin i{width:18px;height:18px;border-radius:50%;flex:none}.fin span{flex:1}
 .fin input{width:130px;height:44px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font-size:17px;padding:0 10px;text-align:right}
-@media(max-width:700px){.rows .row{grid-template-columns:120px minmax(0,1fr)}.adj{display:none}}
+@media(max-width:700px){.rows .row{grid-template-columns:120px minmax(0,1fr)}}
+.rows .fl2{position:absolute;top:0;bottom:0;border-radius:0 8px 8px 0;background:repeating-linear-gradient(135deg,#e0a800 0 8px,#f5c518 8px 16px);transition:width .8s}
+.legend{display:flex;gap:18px;flex-wrap:wrap;margin:14px 0 0;color:var(--mut);font-size:15px;font-weight:600}
+.legend i{display:inline-block;width:26px;height:14px;border-radius:4px;vertical-align:-2px;margin-right:6px}
+.trophy{display:flex;gap:16px;align-items:center;margin-top:18px;background:var(--card);border:2px solid #e0a800;border-radius:16px;padding:14px 18px}
+.trophy .cup{font-size:40px;line-height:1;flex:none}
+.trophy b{font-size:20px}.trophy p{margin:2px 0 0;color:var(--mut)}
+.traps3{display:grid;gap:14px;margin-top:8px}
+.tp{display:grid;grid-template-columns:72px minmax(0,1fr);gap:16px;background:var(--card);border:1px solid var(--line);border-left:8px solid var(--ko);border-radius:16px;padding:16px 20px}
+.tp .n{font-size:46px;font-weight:800;color:var(--ko);line-height:1}
+.tp .th{color:var(--mut);font-weight:700;font-size:14px;text-transform:uppercase;letter-spacing:.04em}
+.tp .qq{font-size:clamp(18px,1.6vw,24px);font-weight:700;margin:2px 0 6px;line-height:1.25}
+.tp .ok{color:var(--cash);font-weight:700}
+.tp .lost{font-weight:700;margin-top:4px}
+.cd{position:fixed;inset:0;display:grid;place-items:center;pointer-events:none;z-index:20}
+.cd b{font-size:min(38vw,320px);font-weight:800;color:var(--acc);line-height:1;text-shadow:0 6px 30px rgba(0,0,0,.25);animation:cdpop 1s ease-out infinite}
+@keyframes cdpop{0%{transform:scale(1.25);opacity:.4}25%{transform:scale(1);opacity:1}100%{transform:scale(.92);opacity:.85}}
+.toast{position:fixed;left:50%;bottom:96px;transform:translateX(-50%);max-width:min(92vw,980px);z-index:21;display:flex;gap:14px;align-items:center;background:#1f2a44;color:#fff;border:3px solid #f5c518;border-radius:18px;padding:10px 22px 10px 10px;font-size:clamp(18px,1.6vw,26px);font-weight:800;box-shadow:0 10px 40px rgba(0,0,0,.3);animation:toast .5s ease-out}
+.toast svg{width:70px;height:auto;flex:none}
+@keyframes toast{from{transform:translate(-50%,30px);opacity:0}}
+.tfnote{display:flex;gap:14px;align-items:center;background:var(--card);border:2px dashed #e0a800;border-radius:16px;padding:10px 16px 10px 10px;margin:4px 0 14px;max-width:62ch}
+.tfnote svg{width:64px;height:auto;flex:none}
+.tfnote p{margin:0;font-size:clamp(15px,1.2vw,18px)}
+.ffail{color:var(--ko);font-weight:800;letter-spacing:.05em}
 </style>
+  <section class="stage hidden" id="xTraps">
+    <h2 class="h2">Les 3 pièges de la partie</h2>
+    <p class="lead">Les questions où la salle a laissé le plus d'argent dans les trappes : les notions à retenir.</p>
+    <div class="traps3" id="tList"></div>
+  </section>
+
   <section class="stage hidden" id="xBoard">
     <h2 class="h2" id="bTitle">Classement</h2>
     <div class="pod" id="bPod"></div>
     <div class="rows" id="bRows"></div>
+    <div class="legend" id="bLegend"><span><i style="background:var(--ink)"></i>Argent gagné au jeu (couleur de la banque)</span><span><i style="background:repeating-linear-gradient(135deg,#e0a800 0 6px,#f5c518 6px 12px)"></i>5 000 € attrapés au Trader fou</span></div>
+    <div class="trophy hidden" id="bTrophy"></div>
     <div id="bManual" class="hidden"><p class="lead">Mode sans connexion : saisissez le solde annoncé par chaque banque (Menu → Fin de partie sur leur téléphone).</p><div class="fin" id="bFin"></div></div>
   </section>
 
@@ -191,6 +221,8 @@ input{font:inherit}
 .ctl .msg{color:var(--mut);font-size:14px}
 </style>
   </main>
+  <div class="cd hidden" id="sCd"><b class="num"></b></div>
+  <div class="toast hidden" id="sToast"></div>
   <footer class="ctl">
     <button type="button" id="cBoard">Classement</button>
     <button type="button" id="cRes">+ Question de secours</button>
@@ -328,6 +360,19 @@ input{font:inherit}
 .row2 button{min-height:48px;padding:0 14px;border-radius:12px;border:1px solid var(--line);background:var(--card);font-weight:600}
 .netbar{font-size:13px;padding:6px 16px;text-align:center;background:var(--card);border-bottom:1px solid var(--line);color:var(--mut)}
 .netbar.off{color:var(--ko)}
+.tf{position:fixed;z-index:30;width:96px;border:0;background:none;padding:0;cursor:pointer;filter:drop-shadow(0 4px 8px rgba(0,0,0,.3))}
+.tf svg{width:100%;height:auto;display:block}
+.tf.l{left:0;transform:translateX(-46%) rotate(16deg);animation:peekL 10s ease-in-out forwards}
+.tf.r{right:0;transform:translateX(46%) rotate(-16deg);animation:peekR 10s ease-in-out forwards}
+@keyframes peekL{0%{transform:translateX(-110%) rotate(16deg)}6%,30%{transform:translateX(-46%) rotate(16deg)}36%{transform:translateX(-40%) rotate(4deg)}42%,70%{transform:translateX(-46%) rotate(16deg)}76%{transform:translateX(-40%) rotate(24deg)}82%,94%{transform:translateX(-46%) rotate(16deg)}100%{transform:translateX(-110%) rotate(16deg)}}
+@keyframes peekR{0%{transform:translateX(110%) rotate(-16deg)}6%,30%{transform:translateX(46%) rotate(-16deg)}36%{transform:translateX(40%) rotate(-4deg)}42%,70%{transform:translateX(46%) rotate(-16deg)}76%{transform:translateX(40%) rotate(-24deg)}82%,94%{transform:translateX(46%) rotate(-16deg)}100%{transform:translateX(110%) rotate(-16deg)}}
+.tfwin{position:fixed;inset:0;z-index:31;display:grid;place-items:center;background:rgba(0,0,0,.35);animation:fade .2s ease forwards}
+.tfwin div{background:#1f2a44;color:#fff;border:4px solid #f5c518;border-radius:22px;padding:18px 22px;text-align:center;max-width:320px;animation:tfpop .4s ease-out}
+@keyframes tfpop{from{transform:scale(.8);opacity:0}}
+.tfwin svg{width:110px;height:auto}
+.tfwin b{display:block;font-size:30px;color:#f5c518}
+.cdbar{position:sticky;top:0;z-index:8;background:var(--acc);color:#fff;text-align:center;font-weight:800;font-size:20px;padding:10px}
+.stamp{display:inline-block;border:4px solid #fff;border-radius:10px;padding:2px 14px;font-size:30px;font-weight:800;letter-spacing:.12em;transform:rotate(-6deg);margin:6px 0}
 </style>
 <section id="vPlayer" class="hidden">
   <div id="pJoin" class="wrap hidden">
@@ -348,6 +393,7 @@ input{font:inherit}
   </div>
   <div id="pGame" class="hidden">
     <div class="netbar hidden" id="pNetBar"></div>
+    <div class="cdbar hidden" id="pCdBar"></div>
     <div class="top">
       <div class="r1"><span id="pTeam">Banque</span><button type="button" id="pMenu">Menu</button></div>
       <div class="bal num" id="pBal">100 000 €</div>
@@ -373,6 +419,8 @@ input{font:inherit}
     </div>
     <div class="dock" id="pDock"><div class="in"><div class="left" id="pLeft"></div><button type="button" class="go" id="pGo" disabled>Valider</button></div></div>
   </div>
+  <button type="button" class="tf hidden" id="pTf" aria-label="Le Trader fou : touchez-le pour gagner 5 000 €"></button>
+  <div class="tfwin hidden" id="pTfWin"></div>
   <div class="sheet hidden" id="pSheet"><div class="in" id="pSheetIn"></div></div>
 </section>
 
@@ -392,27 +440,30 @@ input{font:inherit}
 const SITE="https://jeromecommandeur.github.io/Solvable-ou-pas/";
 const BANKS=[["Rouge","#d62828","#fff"],["Orange","#f77f00","#111"],["Jaune","#fcbf49","#111"],["Verte","#2a9d4b","#fff"],["Turquoise","#00a6a6","#fff"],["Bleue","#1d6fd8","#fff"],["Indigo","#3a3fb5","#fff"],["Violette","#8e44ad","#fff"],["Rose","#e5469a","#fff"],["Anthracite","#3d4148","#fff"]];
 const LIASSE=5000,START=20,L="ABCD";
+const TRADER=`<svg viewBox="0 0 120 150" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><g stroke="#14361f" stroke-width="1.4"><g transform="rotate(-38 22 40)"><rect x="4" y="30" width="36" height="19" rx="2" fill="#3fa56a"/><rect x="7" y="26" width="36" height="19" rx="2" fill="#4fbf7b"/></g><g transform="rotate(-12 26 34)"><rect x="8" y="20" width="36" height="19" rx="2" fill="#5ccc88"/><text x="26" y="34" font-size="12" font-weight="800" text-anchor="middle" fill="#eafff1" stroke="none" font-family="Geist,system-ui,sans-serif">€</text></g><g transform="rotate(38 98 40)"><rect x="80" y="30" width="36" height="19" rx="2" fill="#3fa56a"/><rect x="77" y="26" width="36" height="19" rx="2" fill="#4fbf7b"/></g><g transform="rotate(12 94 34)"><rect x="76" y="20" width="36" height="19" rx="2" fill="#5ccc88"/><text x="94" y="34" font-size="12" font-weight="800" text-anchor="middle" fill="#eafff1" stroke="none" font-family="Geist,system-ui,sans-serif">€</text></g></g><path d="M42 104 L24 60" stroke="#1f2a44" stroke-width="13" stroke-linecap="round"/><path d="M78 104 L96 60" stroke="#1f2a44" stroke-width="13" stroke-linecap="round"/><circle cx="24" cy="56" r="7.5" fill="#f2c39f"/><circle cx="96" cy="56" r="7.5" fill="#f2c39f"/><path d="M28 150 L35 104 Q60 90 85 104 L92 150 Z" fill="#1f2a44"/><path d="M49 99 L60 124 L71 99 Z" fill="#fff"/><path d="M57 102 L63 102 L67 126 L61 133 L55 125 Z" fill="#ff4f00" transform="rotate(14 61 112)"/><rect x="54" y="86" width="12" height="12" fill="#e9b48f"/><circle cx="38.5" cy="70" r="5" fill="#e9b48f"/><circle cx="81.5" cy="70" r="5" fill="#e9b48f"/><circle cx="60" cy="68" r="22" fill="#f2c39f"/><path d="M38 64 Q38 40 62 41 Q84 42 83 63 Q78 50 64 51 Q50 49 38 64 Z" fill="#3b2a1e"/><path d="M52 45 Q64 30 79 42 Q68 39 60 48 Z" fill="#3b2a1e"/><path d="M47 60 L55 58 M65 58 L73 60" stroke="#3b2a1e" stroke-width="2.6" stroke-linecap="round"/><ellipse cx="51.5" cy="66" rx="2.6" ry="3.2" fill="#1b1b1b"/><ellipse cx="68.5" cy="66" rx="2.6" ry="3.2" fill="#1b1b1b"/><circle cx="46" cy="74" r="3.6" fill="#f08c7a" opacity=".55"/><circle cx="74" cy="74" r="3.6" fill="#f08c7a" opacity=".55"/><path d="M49 75 Q60 89 71 75 Z" fill="#fff" stroke="#5a2a1a" stroke-width="2" stroke-linejoin="round"/></svg>`;
+const TF_SLOTS=["2","3","4","5","6","7","8","9","10","11"],TF_SHOW=10000,CD_MS=5000;
+function tfPick(used){const free=TF_SLOTS.filter(q=>!used.includes(q));const pool=free.length?free:TF_SLOTS;return{q:pool[Math.floor(Math.random()*pool.length)],d:Math.round(20+Math.random()*60)/10,side:Math.random()<.5?"l":"r",y:Math.round(18+Math.random()*50),got:false}}
 // Questions : uniquement le support de cours (slide dans s). Les propositions retirées aux questions à 3 et 2 réponses sont des mauvaises réponses.
 const Q=[
-{id:"1",b:"Les 10 principes comptables",q:"TA2SOU clôture au 31/12. Une prestation est réalisée en décembre mais ne sera facturée qu'en janvier. Sur quel exercice la comptabiliser ?",o:["Sur janvier, date de la facture","Sur l'exercice de décembre","Sur l'exercice où elle sera payée","Sur les deux exercices, moitié-moitié"],k:1,c:"27",w:"Principe d'indépendance des exercices : produits et charges sont rattachés à l'exercice qu'ils concernent, quelle que soit la date de facturation, grâce aux comptes de régularisation (charges à payer, produits à recevoir).",s:"slide 33"},
-{id:"2",b:"Les 10 principes comptables",q:"Un licenciement est signé en décembre chez TA2SOU ; le salarié part en février. Clôture au 31/12 : que faites-vous ?",o:["Charge entière au 31/12 : principe de prudence","Charge en février : indépendance des exercices","Rien : importance relative","Charge étalée sur 2 ans : permanence des méthodes"],k:0,c:"54",w:"Prudence : on enregistre à la clôture toutes les pertes probables ou certaines qui concernent l'exercice, même si elles apparaissent après la date de clôture. C'est l'exemple du cours.",s:"slide 34"},
-{id:"3",b:"Les 10 principes comptables",q:"TA2SOU a acheté un immeuble 2 M€. Il en vaut aujourd'hui 3 M€. Pour quelle valeur figure-t-il au bilan ?",o:["3 M€, sa valeur actuelle","2,5 M€, la moyenne des deux","2 M€, son coût d'acquisition","3 M€, avec la plus-value en résultat"],k:2,c:"81",w:"Coûts historiques : le bien reste à son coût d'acquisition et n'est jamais réévalué s'il a pris de la valeur. S'il en avait perdu, on constaterait une dépréciation.",s:"slide 34"},
-{id:"4",b:"Le PCEC",q:"Quel est le statut du Plan de comptes des établissements de crédit (PCEC) ?",o:["Obligatoire pour tous les établissements de crédit","Simplement proposé, mais largement adopté par la profession","Réservé aux banques cotées en bourse","Remplacé par le PCG depuis 1993"],k:1,c:"36",w:"Applicable depuis 1993, le PCEC n'est pas obligatoire : il est proposé aux établissements de crédit et largement adopté. Il sert d'ossature à la collecte d'informations pour les autorités de tutelle, puis à l'élaboration des états financiers publiés.",s:"slide 38"},
-{id:"5",b:"Le PCEC",q:"Un auditeur venu de l'industrie cherche les immobilisations de TA2SOU en classe 2, comme dans le PCG. Dans quelle classe du PCEC sont-elles ?",o:["Classe 2","Classe 3","Classe 4","Classe 5"],k:2,c:"63",w:"PCEC : classe 4 = valeurs immobilisées. La classe 2 y regroupe les opérations avec la clientèle, alors qu'au PCG la classe 2 = comptes d'immobilisations.",s:"slides 39 et 40"},
-{id:"6",b:"Le PCEC",q:"Dans le compte de résultat d'une banque, quel solde regroupe intérêts, commissions, gains et pertes nets sur instruments financiers et autres activités ?",o:["L'EBITDA","Le coût du risque","Le produit net bancaire","Le résultat brut d'exploitation"],k:2,c:"18",w:"Ces lignes forment le produit net bancaire. Après frais de personnel, autres charges générales d'exploitation et dotations aux amortissements et provisions vient le résultat brut d'exploitation, puis le coût du risque. L'EBITDA appartient au compte de résultat de l'entreprise industrielle.",s:"slide 43"},
-{id:"7",b:"Règles et identifiants",q:"Un RIB français compte 23 positions. Quelle est la bonne décomposition ?",o:["Banque 4 · agence 4 · compte 13 · clé 2","Banque 5 · agence 5 · compte 11 · clé 2","Banque 5 · agence 5 · compte 10 · clé 3"],k:1,c:"45",w:"Code banque (5 positions) : l'établissement auprès de la Banque de France. Code agence (5) : le guichet gestionnaire. Numéro de compte (11). Clé RIB (2) : chiffre de contrôle qui fiabilise la saisie. Son respect est une obligation réglementaire.",s:"slide 46"},
-{id:"8",b:"Règles et identifiants",q:"Chez TA2SOU, un compte sert uniquement aux contrats de location selon IFRS 16. Comment est-il qualifié ?",o:["Compte mixte","Compte « norme française » uniquement","Compte « IFRS » uniquement"],k:2,c:"72",w:"Les comptes « IFRS » uniquement sont propres à ce référentiel : instruments financiers, contrats de location (IFRS 16), provisions (IAS 37). Les comptes mixtes servent les deux référentiels ; les comptes « norme française » servent PCEC, fiscalité locale et déclarations réglementaires françaises.",s:"slide 47"},
-{id:"9",b:"Règles et identifiants",q:"Aucune règle comptable bancaire ne prévoit le traitement d'une opération de TA2SOU. Que faire ?",o:["Appliquer la règle du PCG","Ne pas comptabiliser l'opération","Attendre la publication d'un nouveau texte"],k:0,c:"39",w:"À retenir du cours : si aucune règle comptable bancaire ne s'applique, c'est la règle PCG qui doit être appliquée.",s:"slide 30"},
-{id:"10",b:"Les concepts généraux",q:"TA2SOU détient un compte courant ouvert dans les livres de sa banque correspondante. Vu de TA2SOU, c'est :",o:["Un compte LORO","Un compte d'écarts (383)","Un compte NOSTRO"],k:2,c:"66",w:"NOSTRO = « notre compte chez eux ». LORO = « leur compte chez nous ». Le compte miroir enregistre toutes les opérations du compte courant pour une réconciliation parfaite entre les deux établissements.",s:"slide 60"},
-{id:"11",b:"Les concepts généraux",q:"Lequel de ces faits NE permet PAS de passer une écriture comptable ?",o:["La réception d'un avis de débit","Un client annonce qu'il fera peut-être un virement le mois prochain","La livraison de titres"],k:1,c:"93",w:"Pas d'écriture sans événement déclencheur certain et défini. L'avis de débit et la livraison de titres sont des exemples du cours, avec l'exécution d'un ordre de virement. Survenance, puis analyse comptable, puis enregistrement en partie double : c'est ce qui garantit sincérité et exhaustivité.",s:"slide 59"},
-{id:"12",b:"Les concepts généraux",q:"Dans une extraction comptable, une ligne affiche « −500 ». Qu'en concluez-vous ?",o:["Rien, tant que je ne connais pas la convention de signe de l'établissement","C'est forcément un débit","C'est forcément un crédit"],k:0,c:"24",w:"Selon les banques, le « − » peut signifier débit ou crédit : il faut connaître la convention de signe avant tout traitement. Autres présentations : colonnes Débit et Crédit séparées, ou colonne de sens D/C.",s:"slide 61"},
-{id:"13",b:"Finale · arrêté des comptes",q:"Finale : quelle affirmation sur la partie double est VRAIE ?",o:["Débit et crédit peuvent différer si l'écart est faible","Chaque écriture génère deux mouvements de montant strictement identique"],k:1,c:"58",w:"Partie double : chaque écriture génère deux mouvements de montant strictement identique, ce qui garantit l'équilibre permanent des comptes.",s:"slide 58"},
-{id:"S1",b:"Question de secours",q:"Le comptable veut présenter sur une seule ligne, pour leur montant net, la dette et la créance de TA2SOU envers une même banque. Quel principe l'interdit ?",o:["Coûts historiques","Non-compensation","Importance relative"],k:1,c:"41",w:"Non-compensation : on ne peut pas fusionner au bilan une dette et une créance, ni au compte de résultat une charge et un produit.",s:"slide 35"},
-{id:"S2",b:"Question de secours",q:"Le cours cite le crédit-bail enregistré comme un emprunt, alors que juridiquement les deux contrats sont très différents. Quel principe cet exemple illustre-t-il ?",o:["Prééminence de la réalité sur l'apparence","Permanence des méthodes","Prudence"],k:0,c:"77",w:"Les opérations sont enregistrées selon leur nature et leur réalité financière et économique ; le fond prime sur la forme.",s:"slide 36"},
-{id:"S3",b:"Question de secours",q:"Dans le PCEC, à quoi correspond la classe 9 ?",o:["Aux comptes spéciaux","Aux provisions et capitaux propres","Aux comptes de hors bilan"],k:2,c:"15",w:"PCEC : classe 9 = comptes de hors bilan. Les « comptes spéciaux » sont la classe 8 du PCG ; provisions et capitaux propres = classe 5 du PCEC.",s:"slides 39 et 40"},
-{id:"S4",b:"Question de secours",q:"Le compte 3812 « Valeurs reçues à l'encaissement » fait partie :",o:["Des comptes d'ajustement (382)","Des comptes d'encaissement (381)","Des comptes d'écarts (383)"],k:1,c:"86",w:"Extrait du PCEC : 38 Comptes de régularisation, 381 Comptes d'encaissement, 3812 Valeurs reçues à l'encaissement.",s:"slide 45"},
-{id:"S5",b:"Question de secours",q:"Si une entité cessait toute activité après la clôture, que deviendraient ses actifs ?",o:["Ils seraient toujours amortis normalement","Ils seraient réévalués à la hausse","Ils seraient dépréciés en fonction de leur valeur de marché"],k:2,c:"32",w:"Continuité d'exploitation : c'est elle qui permet d'amortir un bien sur plusieurs années. Si l'activité cesse, tous les actifs sont dépréciés en fonction de leur valeur de marché.",s:"slide 33"},
-{id:"S6",b:"Question de secours",q:"TA2SOU a toujours amorti ses ordinateurs sur 3 ans. Elle en achète de nouveaux. Sur quelle durée les amortir ?",o:["5 ans","3 ans","Au choix du comptable"],k:1,c:"69",w:"Permanence des méthodes : on garde les mêmes règles d'un exercice à l'autre, ce qui garantit la comparabilité des comptes. C'est l'exemple du cours.",s:"slide 34"}
+{id:"1",b:"PCEC",q:"Quel est le statut du Plan de comptes des établissements de crédit (PCEC) ?",o:["Obligatoire pour tous les établissements de crédit","Simplement proposé, mais largement adopté par la profession","Réservé aux banques cotées en bourse","Remplacé par le PCG depuis 1993"],k:1,c:"27",w:"Applicable depuis 1993, le PCEC n'est pas obligatoire : il est proposé aux établissements de crédit et largement adopté. Il sert d'ossature à la collecte d'informations pour les autorités de tutelle, puis à l'élaboration des états financiers publiés.",s:"slide 38"},
+{id:"2",b:"PCEC",q:"Dans le PCEC, que regroupe la classe 1 ?",o:["Les comptes de capitaux, comme dans le PCG","Les opérations de trésorerie et interbancaires","Les opérations avec la clientèle","Les comptes de hors bilan"],k:1,c:"54",w:"PCEC : classe 1 = opérations de trésorerie et interbancaires, classe 2 = opérations avec la clientèle, classe 9 = hors bilan. Le piège : au PCG, la classe 1 regroupe les comptes de capitaux.",s:"slides 39 et 40"},
+{id:"3",b:"PCEC",q:"Un auditeur venu de l'industrie cherche les immobilisations de TA2SOU en classe 2, comme dans le PCG. Dans quelle classe du PCEC sont-elles ?",o:["Classe 2","Classe 3","Classe 4","Classe 5"],k:2,c:"81",w:"PCEC : classe 4 = valeurs immobilisées. La classe 2 y regroupe les opérations avec la clientèle, alors qu'au PCG la classe 2 = comptes d'immobilisations.",s:"slides 39 et 40"},
+{id:"4",b:"Bilan bancaire",q:"Au bilan de TA2SOU, où figurent les dépôts de ses clients ?",o:["À l'actif, en créances envers les clients","Au passif, en dettes envers les clients","En hors bilan","Au compte de résultat, en produits"],k:1,c:"36",w:"La banque reçoit ces fonds « à charge de les restituer » : c'est une dette envers ses clients, inscrite au passif. À l'actif figurent au contraire les créances envers les clients.",s:"slides 42 et 120"},
+{id:"5",b:"Compte de résultat bancaire",q:"Dans le compte de résultat d'une banque, quel solde regroupe intérêts, commissions, gains et pertes nets sur instruments financiers et autres activités ?",o:["L'EBITDA","Le coût du risque","Le produit net bancaire","Le résultat brut d'exploitation"],k:2,c:"63",w:"Ces lignes forment le produit net bancaire. Après frais de personnel, autres charges générales d'exploitation et dotations aux amortissements et provisions vient le résultat brut d'exploitation, puis le coût du risque. L'EBITDA appartient au compte de résultat de l'entreprise industrielle.",s:"slide 43"},
+{id:"6",b:"Prêts",q:"TA2SOU accorde un crédit à un client, mais les fonds ne sont pas encore débloqués. Que fait-elle en comptabilité ?",o:["Rien tant que l'argent n'est pas versé","Elle l'inscrit en hors bilan, pour le montant du contrat","Elle crédite déjà le compte du client","Elle enregistre les intérêts en produits"],k:1,c:"18",w:"L'accord de crédit crée pour la banque une obligation de financement : elle l'inscrit en hors bilan, pour le montant contractuel, tant que les fonds ne sont pas débloqués. Au déblocage, les fonds sont crédités sur le compte ordinaire du client.",s:"slides 69 et 70"},
+{id:"7",b:"Hors bilan",q:"TA2SOU se porte caution pour son client. De quel type d'engagement hors bilan s'agit-il ?",o:["Un engagement de financement","Un engagement de garantie","Un dépôt de la clientèle"],k:1,c:"45",w:"Hors bilan, deux familles : les engagements de financement (promesse de consentir des concours, comme une ouverture de crédit) et les engagements de garantie (la banque assure l'obligation de son client envers un tiers, comme une caution ou un aval).",s:"slides 78 et 81"},
+{id:"8",b:"Concepts bancaires",q:"TA2SOU détient un compte courant ouvert dans les livres de sa banque correspondante. Vu de TA2SOU, c'est :",o:["Un compte LORO","Un compte d'écarts (383)","Un compte NOSTRO"],k:2,c:"72",w:"NOSTRO = « notre compte chez eux ». LORO = « leur compte chez nous ». Le compte miroir enregistre toutes les opérations du compte courant pour une réconciliation parfaite entre les deux établissements.",s:"slide 60"},
+{id:"9",b:"Concepts bancaires",q:"Lequel de ces faits NE permet PAS de passer une écriture comptable ?",o:["La réception d'un avis de débit","Un client annonce qu'il fera peut-être un virement le mois prochain","La livraison de titres"],k:1,c:"39",w:"Pas d'écriture sans événement déclencheur certain et défini. L'avis de débit et la livraison de titres sont des exemples du cours, avec l'exécution d'un ordre de virement. C'est ce qui garantit la sincérité et l'exhaustivité des comptes.",s:"slide 59"},
+{id:"10",b:"Paiements",q:"Par usage, dans quelle famille range-t-on les opérations par carte bancaire ?",o:["Les effets","La monétique","Les commissions"],k:1,c:"66",w:"Les paiements regroupent chèques, effets, virements et prélèvements. Les opérations par carte en font partie, mais par usage on les met à part, dans la monétique.",s:"slides 89 et 103"},
+{id:"11",b:"Monétique",q:"Un client de TA2SOU paie chez un commerçant avec sa carte TA2SOU. Pour TA2SOU, banque du porteur, c'est une opération :",o:["Acquéreur, dite « aller »","Émetteur, dite « retour »","De litige"],k:1,c:"93",w:"Opérations émetteur : celles des porteurs de cartes clients de la banque, dites « retour » car c'est le système monétique de la place qui informe la banque. Opérations acquéreur : celles faites sur ses DAB ou sur les TPE de ses commerçants clients, dites « aller ».",s:"slide 104"},
+{id:"12",b:"Dépôts de la clientèle",q:"En principe, qui est habilité à recevoir du public des fonds à vue ?",o:["Toute entreprise qui le souhaite","Les banques, les banques mutualistes ou coopératives et les caisses de crédit municipal","Uniquement la Banque de France"],k:1,c:"24",w:"Code monétaire et financier : seules les banques, les banques mutualistes ou coopératives et les caisses de crédit municipal peuvent recevoir du public des fonds à vue ou à moins de deux ans de terme, sauf autorisation à titre accessoire.",s:"slide 120"},
+{id:"13",b:"Finale · concepts bancaires",q:"Finale : dans une extraction comptable, une ligne affiche « −500 ». Qu'en concluez-vous ?",o:["C'est forcément un débit","Impossible de conclure sans connaître la convention de signe de la banque"],k:1,c:"58",w:"Selon les banques, le « − » peut signifier débit ou crédit : il faut connaître la convention de signe de l'établissement avant tout traitement. Autres présentations : colonnes Débit et Crédit séparées, ou colonne de sens D/C.",s:"slide 61"},
+{id:"S1",b:"PCEC",q:"Dans le PCEC, à quoi correspond la classe 9 ?",o:["Aux comptes spéciaux","Aux provisions et capitaux propres","Aux comptes de hors bilan"],k:2,c:"41",w:"PCEC : classe 9 = comptes de hors bilan. Les « comptes spéciaux » sont la classe 8 du PCG ; provisions et capitaux propres = classe 5 du PCEC.",s:"slides 39 et 40"},
+{id:"S2",b:"PCEC",q:"Le compte 3812 « Valeurs reçues à l'encaissement » fait partie :",o:["Des comptes d'ajustement (382)","Des comptes d'encaissement (381)","Des comptes d'écarts (383)"],k:1,c:"77",w:"Extrait du PCEC : 38 Comptes de régularisation, 381 Comptes d'encaissement, 3812 Valeurs reçues à l'encaissement. La comptabilité bancaire utilise de nombreux comptes techniques et de liaison.",s:"slide 45"},
+{id:"S3",b:"Comptes clients",q:"Un RIB français compte 23 positions. Quelle est la bonne décomposition ?",o:["Banque 4 · agence 4 · compte 13 · clé 2","Banque 5 · agence 5 · compte 11 · clé 2","Banque 5 · agence 5 · compte 10 · clé 3"],k:1,c:"15",w:"Code banque (5 positions) : l'établissement auprès de la Banque de France. Code agence (5) : le guichet gestionnaire. Numéro de compte (11). Clé RIB (2) : chiffre de contrôle qui fiabilise la saisie. Son respect est une obligation réglementaire.",s:"slide 46"},
+{id:"S4",b:"Multi-normes",q:"Chez TA2SOU, un compte sert uniquement aux contrats de location selon IFRS 16. Comment est-il qualifié ?",o:["Compte mixte","Compte « norme française » uniquement","Compte « IFRS » uniquement"],k:2,c:"86",w:"Les comptes « IFRS » uniquement sont propres à ce référentiel : instruments financiers, contrats de location (IFRS 16), provisions (IAS 37). Les comptes mixtes servent les deux référentiels ; les comptes « norme française » servent PCEC, fiscalité locale et déclarations réglementaires françaises.",s:"slide 47"},
+{id:"S5",b:"Commissions",q:"Au regard de la TVA, une commission liée à une opération de crédit est, selon le cours :",o:["Taxable de plein droit","Taxable sur option","Non taxable"],k:2,c:"32",w:"Trois régimes : taxable de plein droit (prestation de service), taxable sur option (si la banque a opté, par exemple tenue et mouvement de compte), non taxable (par exemple une opération de crédit). Les comptes de produits sont divisés selon ce régime.",s:"slide 115"},
+{id:"S6",b:"Prêts",q:"Pour le Code monétaire et financier, le crédit-bail est :",o:["Une simple location, sans lien avec le crédit","Assimilé à une opération de crédit","Un engagement de garantie"],k:1,c:"69",w:"Article L.313-1 du CMF : sont assimilés à des opérations de crédit le crédit-bail et, de manière générale, toute opération de location assortie d'une option d'achat.",s:"slide 66"}
 ];
 const MAIN=Q.filter(x=>!x.id.startsWith("S")).map(x=>x.id),RES=Q.filter(x=>x.id.startsWith("S")).map(x=>x.id);
 const BY=Object.fromEntries(Q.map(x=>[x.id,x]));
@@ -422,6 +473,7 @@ const $=id=>document.getElementById(id);
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const eur=n=>(n*LIASSE).toLocaleString("fr-FR").replace(/ | /g," ")+" €";
 const lab=x=>x.id.startsWith("S")?"Question de secours "+x.id:"Question "+x.id;
+const labT=x=>lab(x)+" · "+x.b;
 const store={get(k){try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
 const params=new URLSearchParams(location.search);
 const BASE=(()=>{try{if(window.self===window.top&&/^https?:$/.test(location.protocol)&&location.hostname!=="localhost")return location.origin+location.pathname}catch(e){}return params.get("site")||SITE})();
@@ -477,24 +529,23 @@ $("vChoose").addEventListener("click",e=>{const b=e.target.closest("button[data-
 let corrDone=false;
 function initCorr(){if(corrDone)return;corrDone=true;
   $("corrList").innerHTML=Q.map(x=>`<div class="item"><h3><b></b><span class="num">code ${x.c}</span></h3><p class="q"></p><p class="ok"></p><p class="w"></p></div>`).join("");
-  [...$("corrList").children].forEach((el,i)=>{const x=Q[i];el.querySelector("b").textContent=lab(x)+" · "+x.o.length+" réponses";el.querySelector(".q").textContent=x.q;el.querySelector(".ok").textContent="Réponse "+L[x.k]+" : "+x.o[x.k];el.querySelector(".w").textContent=x.w+" ("+x.s+")"});
+  [...$("corrList").children].forEach((el,i)=>{const x=Q[i];el.querySelector("b").textContent=labT(x)+" · "+x.o.length+" réponses";el.querySelector(".q").textContent=x.q;el.querySelector(".ok").textContent="Réponse "+L[x.k]+" : "+x.o[x.k];el.querySelector(".w").textContent=x.w+" ("+x.s+")"});
 }
 
 // ================================================================ ÉCRAN SALLE (autorité du jeu)
 const Salle={S:null,ok:false,tick:null,
-  fresh(){return{room:newCode(),seq:0,phase:"lobby",order:MAIN.slice(),qi:0,used:[],teams:{},ans:{},res:{},agg:[],t0:0,manual:{}}},
+  fresh(){return{room:newCode(),seq:0,phase:"lobby",order:MAIN.slice(),qi:0,used:[],teams:{},ans:{},res:{},agg:[],t0:0,manual:{},hist:[],cdEnd:0}},
   save(){store.set("sop3-salle",this.S)},
   q(){return BY[this.S.order[this.S.qi]]},
   init(){
     if(!this.ok){this.ok=true;
       this.S=store.get("sop3-salle");if(!this.S||!this.S.room)this.S=this.fresh();
-      const S=this.S;
+      const S=this.S;S.hist=S.hist||[];S.cdEnd=S.cdEnd||0;
       $("cMain").addEventListener("click",()=>this.exec("main"));
       $("cBoard").addEventListener("click",()=>this.exec("board"));
       $("cRes").addEventListener("click",()=>this.exec("reserve"));
       this.arm($("cEnd"),"Arrêter le jeu","Confirmer l'arrêt",()=>this.exec("end"));
       this.arm($("cNew"),"Nouvelle partie","Confirmer : nouvelle partie",()=>{this.S=this.fresh();this.save();location.reload()});
-      $("bRows").addEventListener("click",e=>{const b=e.target.closest("button[data-adj]");if(!b)return;const t=this.S.teams[b.dataset.b];if(!t)return;t.bal=Math.max(0,t.bal+ +b.dataset.adj);this.publish();this.render()});
       $("bFin").addEventListener("input",e=>{const i=e.target.dataset.i;if(i===undefined)return;this.S.manual[i]=e.target.value===""?null:Math.max(0,parseInt(e.target.value,10)||0);this.save()});
       document.addEventListener("keydown",e=>{if($("vSalle").classList.contains("hidden")||e.target.tagName==="INPUT")return;if(e.key==="ArrowRight"||e.key==="PageDown"){e.preventDefault();this.exec("main")}});
       this.tick=setInterval(()=>this.clock(),500);
@@ -509,54 +560,64 @@ const Salle={S:null,ok:false,tick:null,
   netUI(){const n=Object.keys(this.S.teams).length;netLabel($("sNet"),n?" · "+n+" équipe"+(n>1?"s":""):"");},
   onMsg(sub,d){const S=this.S;
     if(sub[0]==="team"){const b=+sub[1];if(!(b>=0&&b<BANKS.length))return;
-      if(!S.teams[b])S.teams[b]={name:"",bal:START,joker:true};
+      if(!S.teams[b])S.teams[b]={name:"",bal:START,joker:true,bonus:0,allIn:0,tf:tfPick(Object.values(S.teams).map(t=>t.tf&&t.tf.q))};
       S.teams[b].name=String(d.name||"").slice(0,22);this.save();this.render();this.publish()}
     else if(sub[0]==="ans"){const b=+sub[1];if(!S.teams[b]||!d||d.qid!==(this.q()&&this.q().id))return;
       if(S.phase!=="q"&&!(S.phase==="stop"&&d.auto))return;
       S.ans[b]={dist:Array.isArray(d.dist)?d.dist.map(v=>Math.max(0,v|0)):[],jk:!!d.jk,one:Number.isInteger(d.one)?d.one:null,auto:!!d.auto};
       this.save();this.render();this.publish()}
+    else if(sub[0]==="bonus"){const b=+sub[1],t=S.teams[b];if(!t||!t.tf||t.tf.got||!d||d.qid!==t.tf.q)return;
+      t.tf.got=true;t.bonus=1;this.save();this.toast(b);this.render();this.publish()}
     else if(sub[0]==="cmd"){if(d&&d.room===S.room)this.exec(d.c)}
   },
   publish(){const S=this.S;S.seq++;this.save();const x=this.q();
     const st={seq:S.seq,phase:S.phase,qid:x?x.id:null,qi:S.qi,total:S.order.length,next:S.order[S.qi+1]||null,
-      teams:Object.fromEntries(Object.entries(S.teams).map(([b,t])=>[b,{n:t.name,bal:t.bal,jk:t.joker}])),
-      got:Object.keys(S.ans).map(Number),t0:S.t0};
-    if(S.phase==="reveal"||S.phase==="board"||S.phase==="final"){st.res=S.res;st.k=x?x.k:null;st.agg=S.agg}
+      teams:Object.fromEntries(Object.entries(S.teams).map(([b,t])=>[b,{n:t.name,bal:t.bal,jk:t.joker,bo:t.bonus||0,ai:t.allIn||0,tf:t.tf||null}])),
+      got:Object.keys(S.ans).map(Number),t0:S.t0,cd:S.phase==="q"&&S.cdEnd?Math.max(0,S.cdEnd-Date.now()):0};
+    if(S.phase==="reveal"||S.phase==="board"||S.phase==="final"||S.phase==="traps"){st.res=S.res;st.k=x?x.k:null;st.agg=S.agg}
     Net.pub("state",st,true);this.netUI()},
   exec(c){const S=this.S,ph=S.phase;
     if(c==="main"){
       if(ph==="lobby"){S.qi=0;this.openQ()}
-      else if(ph==="q"){S.phase="stop"}
+      else if(ph==="q"){if(S.cdEnd){S.phase="stop";S.cdEnd=0}else S.cdEnd=Date.now()+CD_MS}
       else if(ph==="stop"){this.reveal()}
       else if(ph==="reveal"||ph==="board"){if(S.qi>=S.order.length-1)S.phase="final";else{S.qi++;this.openQ()}}
-      else if(ph==="final"){S.phase="board"}
-    }else if(c==="board"){if(ph==="reveal"||ph==="final")S.phase="board";else if(ph==="board")S.phase="reveal";else return}
+      else if(ph==="final"){S.phase="traps"}
+      else if(ph==="traps"){S.phase="final"}
+    }else if(c==="stopnow"){if(ph!=="q")return;S.phase="stop";S.cdEnd=0}
+    else if(c==="board"){if(ph==="reveal")S.phase="board";else if(ph==="board")S.phase="reveal";else return}
     else if(c==="reserve"){if(!(ph==="reveal"||ph==="board"))return;const r=RES.find(x=>!S.used.includes(x));if(!r)return;S.used.push(r);S.order.splice(S.qi+1,0,r);S.qi++;this.openQ()}
-    else if(c==="end"){if(ph==="q"||ph==="stop"){S.ans={}}S.phase="final"}
+    else if(c==="end"){if(ph==="q"||ph==="stop"){S.ans={}}S.cdEnd=0;S.phase="final"}
     else return;
     this.save();this.publish();this.render()},
-  openQ(){const S=this.S;S.phase="q";S.ans={};S.res={};S.agg=[];S.t0=Date.now()},
+  openQ(){const S=this.S;S.phase="q";S.ans={};S.res={};S.agg=[];S.t0=Date.now();S.cdEnd=0},
+  toast(b){const t=this.S.teams[b];if(!t)return;const el=$("sToast");el.innerHTML=TRADER+`<span></span>`;el.querySelector("span").textContent=teamName(b,t.name)+" a attrapé le Trader fou : 5 000 € mis à l'abri !";
+    el.classList.remove("hidden");clearTimeout(this.toastT);this.toastT=setTimeout(()=>el.classList.add("hidden"),6000)},
   reveal(){const S=this.S,x=this.q();S.agg=x.o.map(()=>0);S.res={};
     for(const [b,t] of Object.entries(S.teams)){
       const a=S.ans[b],before=t.bal;
       if(before<=0){S.res[b]={broke:true,win:!!a&&a.one===x.k,before:0,kept:0};continue}
-      if(!a||!a.dist.length){S.res[b]={none:true,before,kept:0};t.bal=0;continue}
+      if(!a||!a.dist.length){S.res[b]={none:true,before,kept:0,fail:true};t.bal=0;continue}
       let dist=a.dist.slice(0,x.o.length);let sum=dist.reduce((p,v)=>p+v,0);
       if(sum>before){dist=dist.map(()=>0);sum=0}
       dist.forEach((v,i)=>S.agg[i]+=v);
       const jk=a.jk&&t.joker&&dist.filter(v=>v>0).length===1&&sum===before;
       const kept0=dist[x.k]||0;let kept=jk?(kept0>0?kept0*2:0):kept0;
       if(jk)t.joker=false;
-      t.bal=kept;S.res[b]={before,kept,kept0,jk,win:kept0>0,lost:before-kept0};
+      t.bal=kept;if(kept0===before)t.allIn=(t.allIn||0)+1;
+      S.res[b]={before,kept,kept0,jk,win:kept0>0,lost:before-kept0,fail:kept===0};
     }
+    const tot=S.agg.reduce((p,v)=>p+v,0);S.hist=(S.hist||[]).filter(h=>h.qid!==x.id);S.hist.push({qid:x.id,tot,lost:tot-(S.agg[x.k]||0)});
     S.phase="reveal"},
   clock(){const S=this.S;const on=S.phase==="q"||S.phase==="stop";$("sClock").classList.toggle("hidden",!on);
-    if(on){const s=Math.max(0,Math.floor((Date.now()-S.t0)/1000));$("sClock").textContent=Math.floor(s/60)+":"+String(s%60).padStart(2,"0")}},
+    if(on){const s=Math.max(0,Math.floor((Date.now()-S.t0)/1000));$("sClock").textContent=Math.floor(s/60)+":"+String(s%60).padStart(2,"0")}
+    const cdOn=S.phase==="q"&&S.cdEnd>0;$("sCd").classList.toggle("hidden",!cdOn);
+    if(cdOn){const left=S.cdEnd-Date.now();if(left<=0){S.phase="stop";S.cdEnd=0;this.save();this.publish();this.render();$("sCd").classList.add("hidden")}else{const n=String(Math.ceil(left/1000));const el=$("sCd").firstChild;if(el.textContent!==n)el.textContent=n}}},
   render(){const S=this.S,ph=S.phase,x=this.q();
-    ["xLobby","xQ","xBoard"].forEach(id=>$(id).classList.add("hidden"));
+    ["xLobby","xQ","xBoard","xTraps"].forEach(id=>$(id).classList.add("hidden"));
     $("cBoard").classList.toggle("hidden",!(ph==="reveal"||ph==="board"));
     $("cRes").classList.toggle("hidden",!((ph==="reveal"||ph==="board")&&S.used.length<RES.length));
-    $("cEnd").classList.toggle("hidden",ph==="lobby"||ph==="final");
+    $("cEnd").classList.toggle("hidden",ph==="lobby"||ph==="final"||ph==="traps");
     $("cBoard").textContent=ph==="board"?"Revoir la réponse":"Classement";
     $("sBlk").textContent=(ph==="q"||ph==="stop"||ph==="reveal")?x.b:"Banque TA2SOU · formation comptabilité bancaire";
     $("lCode").textContent=S.room;
@@ -567,13 +628,14 @@ const Salle={S:null,ok:false,tick:null,
       $("lTeams").innerHTML=teams.map(([b,t])=>`<span class="chip"><i style="background:${BANKS[b][1]}"></i>${esc(teamName(b,t.name))}</span>`).join("");
       M.textContent="Lancer la question 1"}
     else if(ph==="q"||ph==="stop"||ph==="reveal"){$("xQ").classList.remove("hidden");this.paintQ();
-      M.textContent=ph==="q"?"Stop : fin des réponses":ph==="stop"?"Révéler la réponse":(last?"Résultats finaux":"Question suivante")}
+      M.textContent=ph==="q"?(S.cdEnd?"Stop tout de suite":"Stop dans 5 secondes"):ph==="stop"?"Révéler la réponse":(last?"Résultats finaux":"Question suivante")}
     else if(ph==="board"||ph==="final"){$("xBoard").classList.remove("hidden");this.paintBoard();
-      M.textContent=ph==="final"?"Voir la jauge":(last?"Résultats finaux":"Question suivante")}
+      M.textContent=ph==="final"?"Les 3 pièges de la partie":(last?"Résultats finaux":"Question suivante")}
+    else if(ph==="traps"){$("xTraps").classList.remove("hidden");this.paintTraps();M.textContent="Revoir le classement"}
     this.netUI()},
   paintQ(){const S=this.S,ph=S.phase,x=this.q(),rev=ph==="reveal";
     $("qNum").textContent=lab(x)+(x.id.startsWith("S")?"":" / "+MAIN.length);
-    $("qNb").textContent=x.o.length+" réponses";$("qBloc").textContent=x.b;$("qText").textContent=x.q;
+    $("qNb").textContent=x.o.length+" réponses";$("qBloc").textContent="Thème : "+x.b;$("qText").textContent=x.q;
     $("qTraps").style.setProperty("--c",x.o.length===3?3:2);
     const tot=rev?S.agg.reduce((p,v)=>p+v,0):0;
     const order=x.o.map((_,i)=>i).filter(i=>i!==x.k);
@@ -591,7 +653,7 @@ const Salle={S:null,ok:false,tick:null,
     if(rev){$("qAfter").style.setProperty("--d",(order.length*0.7+0.6)+"s");
       $("qGood").textContent="Réponse "+L[x.k]+".";$("qWhy").textContent=x.w;$("qSrc").textContent="Source : support de cours, "+x.s;
       $("qRes").innerHTML=teams.map(([b,t])=>{const r=S.res[b]||{};let c="",v="—";
-        if(r.broke){v=r.win?"juste":"faux";c=r.win?"p":"m"}else if(r.none){v="pas de réponse";c="m"}else if(r.before!=null){v=r.kept>0?"garde "+eur(r.kept):"tout perdu";c=r.kept>0?"p":"m"}
+        if(r.broke){v=r.win?"juste":"faux";c=r.win?"p":"m"}else if(r.none){v="pas de réponse · faillite";c="m ffail"}else if(r.before!=null){v=r.kept>0?"garde "+eur(r.kept):"faillite";c=r.kept>0?"p":"m ffail"}
         return `<div class="r"><i style="background:${BANKS[b][1]}"></i><span>${esc(teamName(b,t.name))}</span><em class="${c} num">${v}</em></div>`}).join("");
       $("qOff").textContent="Mode secours : code "+x.c}
   },
@@ -599,14 +661,26 @@ const Salle={S:null,ok:false,tick:null,
     const manual=!Net.online&&fin;
     $("bTitle").textContent=fin?"Arrêté des comptes : qui est resté solvable ?":"Classement";
     $("bManual").classList.toggle("hidden",!manual);
-    let arr=Object.entries(S.teams).map(([b,t])=>({b:+b,n:teamName(b,t.name),v:t.bal}));
+    let arr=Object.entries(S.teams).map(([b,t])=>({b:+b,n:teamName(b,t.name),g:t.bal,bo:t.bonus||0,v:t.bal+(t.bonus||0)}));
     if(manual){$("bFin").innerHTML=BANKS.map((bk,i)=>`<label><i style="background:${bk[1]}"></i><span>${bk[0]}</span><input class="num" type="number" min="0" step="5000" data-i="${i}" value="${S.manual[i]??""}" placeholder="€"></label>`).join("");
-      arr=BANKS.map((bk,i)=>({b:i,n:"Banque "+bk[0],v:S.manual[i]!=null?Math.round(S.manual[i]/LIASSE):null})).filter(t=>t.v!=null)}
+      arr=BANKS.map((bk,i)=>({b:i,n:"Banque "+bk[0],v:S.manual[i]!=null?Math.round(S.manual[i]/LIASSE):null,bo:0})).filter(t=>t.v!=null).map(t=>(t.g=t.v,t))}
     arr.sort((a,b)=>b.v-a.v);
     const p=[arr[1],arr[0],arr[2]].filter(Boolean);
     $("bPod").innerHTML=p.map(t=>`<div class="${t===arr[0]?"first":""}"><span>${t===arr[0]?"1re":t===arr[1]?"2e":"3e"} place</span><b><i style="background:${BANKS[t.b][1]}"></i>${esc(t.n)}</b><span class="num">${eur(t.v)}</span></div>`).join("");
     const hi=Math.max(START*2,...arr.map(t=>t.v));
-    $("bRows").innerHTML=arr.map(t=>{const w=Math.max(t.v/hi*100,.5);return `<div class="row"><div class="nm"><i style="background:${BANKS[t.b][1]}"></i>${esc(t.n)}</div><div class="tr"><div class="fl" style="width:${w}%;background:${BANKS[t.b][1]}"></div><div class="v num" style="left:${w}%">${eur(t.v)}${t.v===0?" · faillite":""}</div></div>${manual?"":`<div class="adj"><button type="button" data-adj="-1" data-b="${t.b}" aria-label="Retirer une liasse">−</button><button type="button" data-adj="1" data-b="${t.b}" aria-label="Ajouter une liasse">+</button></div>`}</div>`}).join("");
+    $("bRows").innerHTML=arr.map(t=>{const w1=t.g/hi*100,w2=t.bo/hi*100,w=Math.max(w1+w2,.5);
+      const note=(t.g===0?" · faillite":"")+(t.bo?" · dont "+eur(t.bo)+" du Trader fou":"");
+      return `<div class="row"><div class="nm"><i style="background:${BANKS[t.b][1]}"></i>${esc(t.n)}</div><div class="tr"><div class="fl" style="width:${Math.max(w1,t.bo?0:.5)}%;background:${BANKS[t.b][1]}"></div>${t.bo?`<div class="fl2" style="left:${w1}%;width:${w2}%"></div>`:""}<div class="v num" style="left:${w}%">${eur(t.v)}${note}</div></div></div>`}).join("");
+    $("bLegend").classList.toggle("hidden",!arr.some(t=>t.bo));
+    const tr=$("bTrophy");const best=Math.max(0,...Object.values(S.teams).map(t=>t.allIn||0));
+    if(fin&&!manual&&best>0){const win=Object.entries(S.teams).filter(([b,t])=>(t.allIn||0)===best).map(([b,t])=>teamName(b,t.name));
+      tr.innerHTML=`<span class="cup">🏆</span><div><b>Trophée « Tout sur la bonne »</b><p></p></div>`;tr.querySelector("p").textContent=win.join(", ")+" : "+best+" fois toutes ses liasses sur la bonne réponse.";tr.classList.remove("hidden")}
+    else tr.classList.add("hidden");
+  },
+  paintTraps(){const S=this.S;const list=(S.hist||[]).filter(h=>h.lost>0&&BY[h.qid]).sort((a,b)=>b.lost-a.lost).slice(0,3);
+    $("tList").innerHTML=list.length?list.map((h,i)=>`<div class="tp"><div class="n">${i+1}</div><div><div class="th"></div><div class="qq"></div><div class="ok"></div><div class="lost num"></div></div></div>`).join(""):`<p class="lead">Aucune liasse perdue : bravo à toute la salle !</p>`;
+    [...$("tList").querySelectorAll(".tp")].forEach((el,i)=>{const h=list[i],x=BY[h.qid];el.querySelector(".th").textContent=lab(x)+" · "+x.b;el.querySelector(".qq").textContent=x.q;
+      el.querySelector(".ok").textContent="Bonne réponse "+L[x.k]+" : "+x.o[x.k]+" ("+x.s+")";el.querySelector(".lost").textContent=eur(h.lost)+" tombés dans les trappes, soit "+Math.round(h.lost/Math.max(1,h.tot)*100)+" % de l'argent misé"})
   }
 };
 
@@ -622,42 +696,46 @@ const Regie={ok:false,room:null,st:null,tick:null,
     if(this.room)this.connect();else $("rJoin").classList.remove("hidden");
   },
   connect(){$("rJoin").classList.add("hidden");$("rMain").classList.remove("hidden");$("rDock").classList.remove("hidden");$("rCode").textContent=this.room;
-    Net.start(this.room,(sub,d)=>{if(sub[0]==="state"&&d&&(!this.st||d.seq>=this.st.seq||d.seq<5)){this.st=d;this.render()}},()=>{netLabel($("rNet"));this.render()});
-    this.tick=setInterval(()=>this.clock(),1000);this.render()},
+    Net.start(this.room,(sub,d)=>{if(sub[0]==="state"&&d&&(!this.st||d.seq>=this.st.seq||d.seq<5)){this.st=d;this.cdEnd=d.cd>0?Date.now()+d.cd:0;this.render()}},()=>{netLabel($("rNet"));this.render()});
+    this.tick=setInterval(()=>this.clock(),250);this.render()},
   cmd(c){Net.pub("cmd",{c,room:this.room},false);$("rMainB").disabled=true;setTimeout(()=>{$("rMainB").disabled=false},700)},
-  clock(){const s=this.st;if(s&&(s.phase==="q"||s.phase==="stop")){const t=Math.max(0,Math.floor((Date.now()-s.t0)/1000));$("rTime").textContent=Math.floor(t/60)+":"+String(t%60).padStart(2,"0")+" depuis le lancement"}else $("rTime").textContent=""},
+  clock(){const s=this.st;if(s&&s.phase==="q"&&this.cdEnd&&this.cdEnd>Date.now()){$("rTime").textContent="Stop dans "+Math.ceil((this.cdEnd-Date.now())/1000)+" s";return}
+    if(s&&(s.phase==="q"||s.phase==="stop")){const t=Math.max(0,Math.floor((Date.now()-s.t0)/1000));$("rTime").textContent=Math.floor(t/60)+":"+String(t%60).padStart(2,"0")+" depuis le lancement"}else $("rTime").textContent=""},
   render(){const s=this.st;netLabel($("rNet"));
     if(!s){$("rPhase").textContent="En attente de l'écran salle";$("rQ").textContent="Ouvrez l'écran salle sur l'ordinateur projeté.";$("rMainB").textContent="…";$("rMainB").disabled=true;return}
     $("rMainB").disabled=false;
-    const PH={lobby:"Accueil",q:"Réponses ouvertes",stop:"Réponses closes",reveal:"Réponse révélée",board:"Classement",final:"Fin de partie"};
+    const PH={lobby:"Accueil",q:s.cd>0?"Compte à rebours":"Réponses ouvertes",stop:"Réponses closes",reveal:"Réponse révélée",board:"Classement",final:"Fin de partie",traps:"Les 3 pièges"};
     $("rPhase").textContent=PH[s.phase]||s.phase;
     const x=s.qid?BY[s.qid]:null,last=s.qi>=s.total-1;
     const show=s.phase==="lobby"?BY[MAIN[0]]:x;
-    $("rLab").textContent=show?(s.phase==="lobby"?"Première question · ":"")+lab(show)+" · "+show.o.length+" réponses":"";
+    $("rLab").textContent=show?(s.phase==="lobby"?"Première question · ":"")+labT(show)+" · "+show.o.length+" réponses":"";
     $("rQ").textContent=show?show.q:"";
     $("rOpts").innerHTML=show?show.o.map((t,i)=>{const pc=s.agg&&s.phase!=="q"&&s.phase!=="stop"?Math.round((s.agg[i]||0)/Math.max(1,s.agg.reduce((p,v)=>p+v,0))*100)+" %":"";return `<div class="ropt ${i===show.k?"good":""}"><b>${L[i]}</b><span>${esc(t)}</span><span class="pc">${pc}</span></div>`}).join(""):"";
     $("rWhy").textContent=show?show.w:"";$("rSrc").textContent=show?"Source : support de cours, "+show.s+" · code secours "+show.c:"";
     const teams=Object.entries(s.teams||{});const got=new Set((s.got||[]).map(String));
     $("rCount").textContent=s.phase==="q"||s.phase==="stop"?`Réponses reçues : ${got.size} / ${teams.length}`:`${teams.length} équipe${teams.length>1?"s":""}`;
-    $("rTeams").innerHTML=teams.map(([b,t])=>`<span class="chip ${(s.phase==="q"||s.phase==="stop")&&got.has(b)?"ok":""}"><i style="background:${BANKS[b][1]}"></i>${esc(teamName(b,t.n))} · ${eur(t.bal)}</span>`).join("");
+    $("rTeams").innerHTML=teams.map(([b,t])=>`<span class="chip ${(s.phase==="q"||s.phase==="stop")&&got.has(b)?"ok":""}"><i style="background:${BANKS[b][1]}"></i>${esc(teamName(b,t.n))} · ${eur(t.bal)}${t.bo?" + "+eur(t.bo)+" (Trader fou)":""}</span>`).join("");
     const nx=s.phase==="lobby"?MAIN[1]:s.next;$("rNext").textContent=nx?lab(BY[nx])+" : "+BY[nx].q:"Aucune : c'est la dernière.";
-    const lbl={lobby:"Lancer la question 1",q:"Stop : fin des réponses",stop:"Révéler la réponse",reveal:last?"Résultats finaux":"Question suivante",board:last?"Résultats finaux":"Question suivante",final:"Voir la jauge"};
+    const lbl={lobby:"Lancer la question 1",q:s.cd>0?"Stop tout de suite":"Stop dans 5 secondes",stop:"Révéler la réponse",reveal:last?"Résultats finaux":"Question suivante",board:last?"Résultats finaux":"Question suivante",final:"Les 3 pièges de la partie",traps:"Revoir le classement"};
     $("rMainB").textContent=lbl[s.phase]||"…";
     $("rRes").classList.toggle("hidden",!(s.phase==="reveal"||s.phase==="board"));
-    $("rBoard").classList.toggle("hidden",!(s.phase==="reveal"||s.phase==="board"||s.phase==="final"));
+    $("rBoard").classList.toggle("hidden",!(s.phase==="reveal"||s.phase==="board"));
+    $("rEnd").classList.toggle("hidden",s.phase==="final"||s.phase==="traps"||s.phase==="lobby");
   }
 };
 
 // ================================================================ JOUEUR
 const Player={ok:false,P:null,st:null,taken:{},code:"",watchdog:null,
-  fresh(){return{room:null,bank:null,name:"",mode:"live",solo:{bal:START,joker:true,qid:"1",hist:[]},qid:null,dist:{},jk:false,one:null,sent:false,lockedQ:null,lastRes:null}},
+  fresh(){return{room:null,bank:null,name:"",mode:"live",solo:{bal:START,joker:true,qid:"1",hist:[],bonus:0,tf:tfPick([])},qid:null,dist:{},jk:false,one:null,sent:false,lockedQ:null,lastRes:null,tfSeen:{}}},
   save(){store.set("sop3-player",this.P)},
   init(){if(this.ok){this.render();return}this.ok=true;
     this.P=store.get("sop3-player")||this.fresh();const P=this.P;
     const r=(params.get("salle")||"").toUpperCase();
     if(r&&r!==P.room){const keepSolo=P.solo;Object.assign(P,this.fresh());P.room=r;P.solo=keepSolo}
     if(params.get("salle"))P.mode="live";
+    P.tfSeen=P.tfSeen||{};if(!P.solo.tf){P.solo.tf=tfPick([]);P.solo.bonus=0}
     this.save();
+    setInterval(()=>this.cdTick(),250);
     $("pickGrid").innerHTML=BANKS.map((b,i)=>`<button type="button" data-i="${i}" style="background:${b[1]};color:${b[2]}">Banque ${b[0]}</button>`).join("");
     $("pKeys").innerHTML=["1","2","3","4","5","6","7","8","9","⌫","0","OK"].map(k=>`<button type="button" data-k="${k}">${k}</button>`).join("");
     this.bind();
@@ -671,14 +749,32 @@ const Player={ok:false,P:null,st:null,taken:{},code:"",watchdog:null,
     if(sub[0]==="team"){this.taken[sub[1]]=d.name||"";if(!P.bank&&P.bank!==0)this.render();return}
     if(sub[0]!=="state"||!d)return;
     if(this.st&&d.seq<this.st.seq&&d.seq>=5)return;
-    const prev=this.st;this.st=d;
+    const prev=this.st;this.st=d;this.cdEnd=d.phase==="q"&&d.cd>0?Date.now()+d.cd:0;
     if(d.teams)Object.keys(d.teams).forEach(b=>{this.taken[b]=d.teams[b].n||""});
     if(d.qid!==P.qid&&(d.phase==="q")){P.qid=d.qid;P.dist={};P.jk=false;P.one=null;P.sent=false;P.lockedQ=null}
     if(d.phase==="stop"&&P.qid===d.qid&&P.bank!=null&&!P.sent&&P.lockedQ!==d.qid){this.send(true)}
     if(d.phase==="stop"||d.phase==="reveal")P.lockedQ=d.qid;
     if(P.bank!=null&&d.teams&&!d.teams[P.bank]&&Net.online)this.join();
-    this.save();this.render();
+    this.save();this.render();this.tfCheck();
   },
+  cdTick(){const on=this.P&&this.P.mode==="live"&&this.st&&this.st.phase==="q"&&this.cdEnd>Date.now()&&this.P.bank!=null;const el=$("pCdBar");
+    el.classList.toggle("hidden",!on);if(on){const n="Stop dans "+Math.ceil((this.cdEnd-Date.now())/1000)+" s : validez vite !";if(el.textContent!==n)el.textContent=n}},
+  bonus(){const P=this.P;if(P.mode==="solo")return P.solo.bonus||0;const t=this.st&&this.st.teams&&this.st.teams[P.bank];return t?(t.bo||0):(this.tfGot?1:0)},
+  tfState(){const P=this.P;if(P.bank==null)return null;
+    if(P.mode==="solo"){const tf=P.solo.tf;return tf?{tf,key:"solo:"+tf.q,active:P.solo.stage==="play"&&!tf.got&&P.solo.qid===tf.q}:null}
+    const s=this.st,me=s&&s.teams&&s.teams[P.bank],tf=me&&me.tf;if(!tf)return null;
+    return{tf,key:P.room+":"+tf.q,active:s.phase==="q"&&!tf.got&&!this.tfGot&&s.qid===tf.q&&P.qid===s.qid}},
+  tfCheck(){const z=this.tfState();
+    if(!z||!z.active){clearTimeout(this.tfTimer);this.tfTimer=null;this.tfHide();return}
+    if(this.P.tfSeen[z.key]||this.tfTimer||this.tfOn)return;
+    this.tfTimer=setTimeout(()=>{this.tfTimer=null;const y=this.tfState();if(!y||!y.active||this.P.tfSeen[y.key])return;
+      this.P.tfSeen[y.key]=true;this.save();const el=$("pTf");el.innerHTML=TRADER;el.className="tf "+y.tf.side;el.style.top=y.tf.y+"%";this.tfOn=y;
+      clearTimeout(this.tfHideT);this.tfHideT=setTimeout(()=>this.tfHide(),TF_SHOW)},z.tf.d*1000)},
+  tfHide(){$("pTf").classList.add("hidden");this.tfOn=null;clearTimeout(this.tfHideT)},
+  tfCatch(){const z=this.tfOn,P=this.P;if(!z)return;this.tfHide();
+    if(P.mode==="solo"){P.solo.tf.got=true;P.solo.bonus=1;this.save()}else{this.tfGot=true;Net.pub("bonus/"+P.bank,{qid:z.tf.q},true)}
+    const w=$("pTfWin");w.innerHTML=`<div>${TRADER}<b>+ 5 000 €</b><p>Vous avez attrapé le Trader fou ! Ces 5 000 € sont mis à l'abri jusqu'à la fin de la partie.</p></div>`;w.classList.remove("hidden");
+    clearTimeout(this.tfWinT);this.tfWinT=setTimeout(()=>w.classList.add("hidden"),3200);this.render()},
   join(){const P=this.P;Net.pub("team/"+P.bank,{name:P.name},true)},
   send(auto){const P=this.P,x=BY[P.qid];if(!x)return;const bal=this.bal();
     const dist=x.o.map((_,i)=>P.dist[i]||0);
@@ -707,6 +803,8 @@ const Player={ok:false,P:null,st:null,taken:{},code:"",watchdog:null,
     $("pChg").addEventListener("click",()=>this.sheet(`<h3>Quelle question est à l'écran ?</h3><div class="qgrid">${Q.map(x=>`<button type="button" data-q="${x.id}" class="${x.id===this.P.solo.qid?"cur":""}">${x.id}</button>`).join("")}</div><div class="row2"><button type="button" data-close="1">Fermer</button></div>`));
     $("pSheet").addEventListener("click",e=>{if(e.target.id==="pSheet")$("pSheet").classList.add("hidden")});
     $("pSheetIn").addEventListener("click",e=>this.sheetClick(e));
+    $("pTf").addEventListener("click",()=>this.tfCatch());
+    $("pTfWin").addEventListener("click",()=>$("pTfWin").classList.add("hidden"));
   },
   isLocked(){const P=this.P,s=this.st;if(P.mode==="solo")return P.solo.stage==="lock";return !s||s.phase!=="q"||s.qid!==P.qid},
   go(){const P=this.P;if(this.showEnd){this.showEnd=false;this.render();return}
@@ -727,7 +825,7 @@ const Player={ok:false,P:null,st:null,taken:{},code:"",watchdog:null,
   paintCode(){const s=$("pCd").children;s[0].textContent=this.code[0]||"";s[1].textContent=this.code[1]||"";if(this.P.mode==="solo"&&this.P.solo.stage==="lock")$("pGo").disabled=this.code.length!==2},
   menu(){const P=this.P;const solo=P.mode==="solo";
     this.sheet(`<h3>Menu</h3><div class="row2"><button type="button" data-end="1">Mon solde final</button><button type="button" data-team="1">Changer de banque</button></div>
-    ${solo?`<p class="mut" style="margin-top:16px">Corriger le solde (avec un présentateur) :</p><div class="row2"><button type="button" data-adj="-1">− 1 liasse</button><b class="num" id="adjV">${eur(P.solo.bal)}</b><button type="button" data-adj="1">+ 1 liasse</button></div>`:`<p class="mut" style="margin-top:14px">Partie ${esc(P.room||"")} · ${Net.online?"connecté":"hors ligne"}</p>`}
+    ${solo?`<p class="mut" style="margin-top:14px">Mode secours, sans connexion</p>`:`<p class="mut" style="margin-top:14px">Partie ${esc(P.room||"")} · ${Net.online?"connecté":"hors ligne"}</p>`}
     <div class="row2"><button type="button" data-mode="1">${solo?"Revenir au mode connecté":"Passer en mode secours (sans connexion)"}</button><button type="button" data-close="1">Fermer</button></div>`)},
   sheet(h){$("pSheetIn").innerHTML=h;$("pSheet").classList.remove("hidden")},
   sheetClick(e){const t=e.target.closest("button");if(!t)return;const P=this.P;const close=()=>$("pSheet").classList.add("hidden");
@@ -735,7 +833,6 @@ const Player={ok:false,P:null,st:null,taken:{},code:"",watchdog:null,
     if(t.dataset.q){close();this.soloQ(t.dataset.q)}
     if(t.dataset.end){close();this.showEnd=true;this.render()}
     if(t.dataset.team){close();P.bank=null;this.save();this.render()}
-    if(t.dataset.adj){P.solo.bal=Math.max(0,P.solo.bal+ +t.dataset.adj);P.dist={};this.save();$("adjV").textContent=eur(P.solo.bal);this.render()}
     if(t.dataset.mode){close();if(P.mode==="solo"){if(P.room){P.mode="live";this.save();if(!Net.room)this.connect()}else{P.mode="live";P.room=null}}else{P.mode="solo";P.solo.stage=P.solo.stage||"play"}this.save();this.render()}
   },
   render(){const P=this.P;if(!P)return;
@@ -750,7 +847,8 @@ const Player={ok:false,P:null,st:null,taken:{},code:"",watchdog:null,
     $("pTeam").textContent=teamName(P.bank,P.name);
     const bal=this.bal(),broke=bal<=0,jkAv=this.joker();
     $("pBal").textContent=eur(bal);
-    $("pSub").textContent=broke?"Faillite : vous continuez pour apprendre":bal+" liasse"+(bal>1?"s":"")+" de 5 000 €"+(jkAv?" · joker disponible":"");
+    const bo=this.bonus();
+    $("pSub").textContent=(broke?"Faillite : vous continuez pour apprendre":bal+" liasse"+(bal>1?"s":"")+" de 5 000 €"+(jkAv?" · joker disponible":""))+(bo?" · + "+eur(bo)+" à l'abri (Trader fou)":"");
     const nb=$("pNetBar");
     if(P.mode==="solo"){nb.classList.remove("hidden","off");nb.textContent="Mode secours : tapez le code affiché à l'écran à chaque révélation"}
     else if(!Net.online){nb.classList.remove("hidden");nb.classList.add("off");nb.textContent="Connexion à la partie en cours… Si rien ne bouge, Menu → mode secours"}
@@ -762,12 +860,12 @@ const Player={ok:false,P:null,st:null,taken:{},code:"",watchdog:null,
     if(this.showEnd){this.paintEnd();left.innerHTML="<b>Solde à annoncer</b>montrez cet écran si besoin";G.textContent="Revenir";G.disabled=false;return}
     if(P.mode==="solo")return this.renderSolo();
     const s=this.st;
-    if(!s||s.phase==="lobby"){$("pWait").classList.remove("hidden");$("pWaitTx").textContent=Net.online?"Vous êtes dans la partie. Le présentateur va lancer la première question.":"Connexion à la partie…";left.innerHTML="<b>En attente</b>";G.classList.add("hidden");return}
-    if(s.phase==="board"||s.phase==="final"){$("pWait").classList.remove("hidden");
-      const arr=Object.entries(s.teams||{}).sort((a,b)=>b[1].bal-a[1].bal);const rk=arr.findIndex(([k])=>+k===P.bank)+1;
-      $("pWait").querySelector("b").textContent=s.phase==="final"?"Partie terminée":"Classement à l'écran";$("pWaitTx").textContent=rk?`Votre banque est ${rk}${rk===1?"re":"e"} sur ${arr.length} avec ${eur(bal)}.`:"";left.innerHTML="<b>Regardez l'écran</b>";G.classList.add("hidden");return}
+    if(!s||s.phase==="lobby"){$("pWait").classList.remove("hidden");$("pWaitTx").textContent=Net.online?"Vous êtes dans la partie. Le présentateur va lancer la première question. Attention : le Trader fou passera une fois sur votre écran pendant que vous misez. Touchez-le avant qu'il ne file (10 s) pour mettre 5 000 € à l'abri.":"Connexion à la partie…";left.innerHTML="<b>En attente</b>";G.classList.add("hidden");return}
+    if(s.phase==="board"||s.phase==="final"||s.phase==="traps"){$("pWait").classList.remove("hidden");
+      const tot=v=>v.bal+(v.bo||0);const arr=Object.entries(s.teams||{}).sort((a,b)=>tot(b[1])-tot(a[1]));const rk=arr.findIndex(([k])=>+k===P.bank)+1;
+      $("pWait").querySelector("b").textContent=s.phase==="board"?"Classement à l'écran":"Partie terminée";$("pWaitTx").textContent=rk?`Votre banque est ${rk}${rk===1?"re":"e"} sur ${arr.length} avec ${eur(bal+bo)}${bo?" (dont "+eur(bo)+" du Trader fou)":""}.`:"";left.innerHTML="<b>Regardez l'écran</b>";G.classList.add("hidden");return}
     const x=BY[s.qid];if(!x){return}
-    $("pQcard").classList.remove("hidden");$("pLab").textContent=lab(x)+" · "+x.o.length+" réponses";$("pQ").textContent=x.q;
+    $("pQcard").classList.remove("hidden");$("pLab").textContent=labT(x)+" · "+x.o.length+" réponses";$("pQ").textContent=x.q;
     if(s.phase==="q"&&P.qid===s.qid){
       $("pPlay").classList.remove("hidden");this.paintAns(x,broke,false);
       if(broke){left.innerHTML=P.sent?"<b>Réponse envoyée</b>vous pouvez encore changer":"<b>Choisissez une réponse</b>sans argent, pour apprendre";G.textContent=P.sent?"Renvoyer":"Envoyer";G.disabled=P.one===null||P.sent}
@@ -784,9 +882,9 @@ const Player={ok:false,P:null,st:null,taken:{},code:"",watchdog:null,
     if(s.phase==="reveal"){const r=(s.res||{})[P.bank]||{};$("pRes").classList.remove("hidden");
       let cls="neu",lbl="",big="",tx="";
       if(r.broke){cls=r.win?"win":"lose";big=r.win?"Bien joué !":"Raté";tx="Vous êtes en faillite : la réponse ne rapporte rien, mais vous apprenez."}
-      else if(r.none){cls="lose";lbl="Pas de réponse envoyée";big=eur(0);tx="Les liasses non placées sont perdues."}
+      else if(r.fail){cls="lose";lbl=r.none?"Pas de réponse envoyée":r.jk?"Double ou rien raté":"Tout est tombé dans la trappe";big="FAILLITE";tx="Votre banque est en faillite : vous continuez à répondre pour apprendre."+(bo?" Vos "+eur(bo)+" du Trader fou restent à l'abri.":"")}
       else{cls=r.kept>0?"win":"lose";lbl=r.kept>0?"Il vous reste":"Tout est tombé dans la trappe";big=eur(r.kept||0);tx=r.jk?(r.kept>0?"Double ou rien réussi : votre argent est doublé.":"Double ou rien raté."):("Vous aviez "+eur(r.before||0)+" ; "+eur(r.lost||0)+" sont tombés dans la trappe.")}
-      $("pRes").innerHTML=`<div class="resx ${cls}"><p>Bonne réponse : ${L[s.k]}</p><div class="lbl"></div><div class="big num"></div><p class="tx"></p></div>`;
+      $("pRes").innerHTML=`<div class="resx ${cls}"><p>Bonne réponse : ${L[s.k]}</p><div class="lbl"></div><div class="big num ${r.fail&&!r.broke?"stamp":""}"></div><p class="tx"></p></div>`;
       $("pRes").querySelector(".lbl").textContent=lbl;$("pRes").querySelector(".big").textContent=big;$("pRes").querySelector(".tx").textContent=tx;
       left.innerHTML="<b>Écoutez l'explication</b>la question suivante arrive";G.classList.add("hidden");return}
   },
@@ -801,7 +899,8 @@ const Player={ok:false,P:null,st:null,taken:{},code:"",watchdog:null,
     $("pJkTx").textContent=av?"(une fois) : tout sur une réponse, gain doublé si c'est juste":"déjà utilisé"},
   renderSolo(){const P=this.P,S=P.solo,x=BY[S.qid],G=$("pGo"),left=$("pLeft"),broke=S.bal<=0;S.stage=S.stage||"play";
     if(S.stage==="end"){this.paintEnd();left.innerHTML="<b>Solde à annoncer</b>";G.textContent="Revenir";G.disabled=false;return}
-    $("pQcard").classList.remove("hidden");$("pLab").textContent=lab(x)+" · "+x.o.length+" réponses";$("pQ").textContent=x.q;
+    $("pQcard").classList.remove("hidden");$("pLab").textContent=labT(x)+" · "+x.o.length+" réponses";$("pQ").textContent=x.q;
+    setTimeout(()=>this.tfCheck(),0);
     if(S.stage==="play"){$("pPlay").classList.remove("hidden");this.paintAns(x,broke,false);
       if(broke){left.innerHTML="<b>Choisissez une réponse</b>sans argent";G.textContent="Valider";G.disabled=P.one===null;return}
       const rest=S.bal-this.placed(),used=Object.values(P.dist).filter(v=>v>0).length;let ok=rest===0,msg;
@@ -812,12 +911,12 @@ const Player={ok:false,P:null,st:null,taken:{},code:"",watchdog:null,
       this.paintCode();left.innerHTML="<b>En attente du code</b>affiché à la révélation";G.textContent="OK";G.disabled=this.code.length!==2;return}
     if(S.stage==="res"){const r=P.lastRes||{};$("pRes").classList.remove("hidden");
       $("pRes").innerHTML=`<div class="resx ${r.win?"win":"lose"}"><p>Bonne réponse : ${L[r.k]}</p><div class="big num"></div><p class="tx"></p></div>`;
-      $("pRes").querySelector(".big").textContent=r.broke?(r.win?"Bien joué !":"Raté"):eur(r.kept);
-      $("pRes").querySelector(".tx").textContent=r.broke?"Faillite : la réponse ne rapporte rien.":r.jk?(r.win?"Double ou rien réussi.":"Double ou rien raté."):"Il vous reste "+eur(r.kept)+".";
+      const fail=!r.broke&&r.kept===0;$("pRes").querySelector(".big").textContent=r.broke?(r.win?"Bien joué !":"Raté"):fail?"FAILLITE":eur(r.kept);$("pRes").querySelector(".big").classList.toggle("stamp",fail);
+      $("pRes").querySelector(".tx").textContent=r.broke?"Faillite : la réponse ne rapporte rien.":fail?"Votre banque est en faillite : vous continuez pour apprendre.":r.jk?(r.win?"Double ou rien réussi.":"Double ou rien raté."):"Il vous reste "+eur(r.kept)+".";
       const ix=MAIN.indexOf(S.qid),nxt=S.qid.startsWith("S")||(ix>=0&&ix<MAIN.length-1);left.innerHTML=nxt?"<b>Question terminée</b>":"<b>Dernière question</b>";G.textContent=nxt?"Question suivante":"Fin de partie";G.disabled=false}
   },
-  paintEnd(){const P=this.P,bal=this.bal();$("pEnd").classList.remove("hidden");
-    $("pEnd").innerHTML=`<div class="resx ${bal>0?"win":"lose"}"><p>Solde final</p><div class="big num">${eur(bal)}</div><p></p></div>`+(P.mode==="solo"?`<div class="hist"><b>Historique</b><ul style="list-style:none;padding:0;margin:6px 0 0">${P.solo.hist.map(h=>`<li><span>Q ${esc(h.q)}</span><b class="num">${eur(h.after)}</b></li>`).join("")}</ul></div>`:"");
+  paintEnd(){const P=this.P,bal=this.bal(),bo=this.bonus();$("pEnd").classList.remove("hidden");
+    $("pEnd").innerHTML=`<div class="resx ${bal+bo>0?"win":"lose"}"><p>Solde final</p><div class="big num">${eur(bal+bo)}</div>${bo?`<p>dont ${eur(bo)} du Trader fou</p>`:""}<p></p></div>`+(P.mode==="solo"?`<div class="hist"><b>Historique</b><ul style="list-style:none;padding:0;margin:6px 0 0">${P.solo.hist.map(h=>`<li><span>Q ${esc(h.q)}</span><b class="num">${eur(h.after)}</b></li>`).join("")}</ul></div>`:"");
     $("pEnd").querySelector(".resx p:last-child").textContent=teamName(P.bank,P.name)}
 };
 
