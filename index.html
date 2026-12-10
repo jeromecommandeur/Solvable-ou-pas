@@ -6,9 +6,9 @@
 <title>Solvable ou pas ?</title>
 <meta name="claude:search" content="Jeu de formation en comptabilité bancaire inspiré des jeux télévisés où l'on mise tout son argent. Les équipes répartissent leurs liasses sur leur téléphone, le présentateur lance et arrête chaque question pour tout le monde, puis les trappes des mauvaises réponses s'ouvrent. Écran salle projeté, régie sur téléphone, page joueur par QR code.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600;700&family=Barlow+Condensed:wght@600;700;800&family=JetBrains+Mono:wght@400;600;700&display=swap" rel="stylesheet">
 <style>
-/* VOICE: plateau de jeu télé, net, lisible du fond de la salle comme sur un téléphone
+/* VOICE: salle des marchés : terminal de trading sombre, anguleux, lisible du fond de la salle
    IDEA: le plateau à trappes : les liasses posées sur une mauvaise réponse tombent
    PICTURE: les réponses en trappes, avec l'argent de toute la classe empilé dessus
    COLOUR and TYPE: aluminium, noir, orange #ff4f00, vert billet ; Geist
@@ -88,6 +88,7 @@ input{font:inherit}
     <span class="net" id="sNet">Connexion…</span>
     <div class="clock num hidden" id="sClock">0:00</div>
   </header>
+  <div class="ticker hidden" id="sTicker" aria-hidden="true"><div class="tk"></div></div>
   <main style="flex:1;display:flex;flex-direction:column">
 
   <section class="stage" id="xLobby">
@@ -613,7 +614,12 @@ const Salle={S:null,ok:false,tick:null,
     if(on){const s=Math.max(0,Math.floor((Date.now()-S.t0)/1000));$("sClock").textContent=Math.floor(s/60)+":"+String(s%60).padStart(2,"0")}
     const cdOn=S.phase==="q"&&S.cdEnd>0;$("sCd").classList.toggle("hidden",!cdOn);
     if(cdOn){const left=S.cdEnd-Date.now();if(left<=0){S.phase="stop";S.cdEnd=0;this.save();this.publish();this.render();$("sCd").classList.add("hidden")}else{const n=String(Math.ceil(left/1000));const el=$("sCd").firstChild;if(el.textContent!==n)el.textContent=n}}},
-  render(){const S=this.S,ph=S.phase,x=this.q();
+  ticker(){const S=this.S,el=$("sTicker");const tm=Object.entries(S.teams||{});
+    if(!tm.length){el.classList.add("hidden");return}el.classList.remove("hidden");
+    const one=tm.map(([b,t])=>{const v=t.bal+(t.bonus||0);const c=t.bal===0?"dn":v>START?"up":v<START?"dn":"eq";
+      return `<span class="${c}">${esc(teamName(b,t.name)).toUpperCase()} ${c==="up"?"▲":c==="dn"?"▼":"■"} ${eur(v)}${t.bal===0?" · FAILLITE":""}</span>`}).join("")+`<span class="eq">PCEC · PNB · HORS BILAN · NOSTRO · LORO · MONÉTIQUE</span>`;
+    const html=one+one;if(this.tkHtml!==html){this.tkHtml=html;el.firstChild.innerHTML=html;el.firstChild.style.animationDuration=Math.max(20,tm.length*6)+"s"}},
+  render(){const S=this.S,ph=S.phase,x=this.q();this.ticker();
     ["xLobby","xQ","xBoard","xTraps"].forEach(id=>$(id).classList.add("hidden"));
     $("cBoard").classList.toggle("hidden",!(ph==="reveal"||ph==="board"));
     $("cRes").classList.toggle("hidden",!((ph==="reveal"||ph==="board")&&S.used.length<RES.length));
@@ -674,7 +680,7 @@ const Salle={S:null,ok:false,tick:null,
     $("bLegend").classList.toggle("hidden",!arr.some(t=>t.bo));
     const tr=$("bTrophy");const best=Math.max(0,...Object.values(S.teams).map(t=>t.allIn||0));
     if(fin&&!manual&&best>0){const win=Object.entries(S.teams).filter(([b,t])=>(t.allIn||0)===best).map(([b,t])=>teamName(b,t.name));
-      tr.innerHTML=`<span class="cup">🏆</span><div><b>Trophée « Tout sur la bonne »</b><p></p></div>`;tr.querySelector("p").textContent=win.join(", ")+" : "+best+" fois toutes ses liasses sur la bonne réponse.";tr.classList.remove("hidden")}
+      tr.innerHTML=`<span class="cup" aria-hidden="true"><svg viewBox="0 0 48 48" width="44" height="44" fill="none" stroke="#FFB800" stroke-width="3" stroke-linejoin="round"><path d="M14 6h20v12a10 10 0 0 1-20 0z"/><path d="M14 10H7v4a7 7 0 0 0 7 7M34 10h7v4a7 7 0 0 1-7 7"/><path d="M24 28v8M16 42h16M19 36h10v6H19z"/></svg></span><div><b>Trophée « Tout sur la bonne »</b><p></p></div>`;tr.querySelector("p").textContent=win.join(", ")+" : "+best+" fois toutes ses liasses sur la bonne réponse.";tr.classList.remove("hidden")}
     else tr.classList.add("hidden");
   },
   paintTraps(){const S=this.S;const list=(S.hist||[]).filter(h=>h.lost>0&&BY[h.qid]).sort((a,b)=>b.lost-a.lost).slice(0,3);
@@ -924,5 +930,38 @@ window.addEventListener("hashchange",route);
 route();
 }
 </script>
+<style id="theme-marches">
+/* Charte « Salle des marchés » : nuit, vert hausse, rouge trappe, ambre ordre ; Barlow Condensed, Barlow, JetBrains Mono ; angles vifs */
+:root,:root[data-theme=light],:root[data-theme=dark]{color-scheme:dark;--bg:#0B0F14;--card:#111821;--ink:#E8EDF2;--mut:#93A1B0;--line:#26333F;--acc:#FFB800;--cash:#00E28A;--ko:#FF4D5E}
+*,*::before,*::after{border-radius:0!important}
+body{font-family:Barlow,system-ui,sans-serif;background-color:var(--bg);background-image:linear-gradient(rgba(232,237,242,.035) 1px,transparent 1px),linear-gradient(90deg,rgba(232,237,242,.035) 1px,transparent 1px);background-size:48px 48px}
+.num,.money,.clock,.code,.v,.bal,.cdisp span,.keypad button,.trap .money,.chip,.net,.pill,.phase,.ticker,.tp .lost,.r em{font-family:'JetBrains Mono',ui-monospace,monospace}
+.h1,.h2,.qtext,.choose h1,.bar .t,.tp .n,.cd b,.resx .big,.stamp,.top .bal,.trophy b,.legend,.ctl .main,.rdock .mainb,.go1,.bigbtn,.dock .go,.cdbar,#vCorr h3,.qcard .q,.pod b{font-family:'Barlow Condensed','Arial Narrow',sans-serif}
+.h1,.h2,.choose h1,.bar .t,#xQ .qtext{text-transform:uppercase;letter-spacing:.01em}
+.qtext{font-weight:800}
+.bar{background:#0B0F14;border-bottom:1px solid var(--line)}
+.bar .t span,.choose h1 span{color:var(--cash)}
+.ticker{overflow:hidden;border-bottom:1px solid var(--line);background:#080B0F;font-size:14px;font-weight:600;white-space:nowrap}
+.ticker .tk{display:inline-flex;gap:42px;padding:7px 0 7px 42px;animation:tick 30s linear infinite}
+.ticker .up{color:var(--cash)}.ticker .dn{color:var(--ko)}.ticker .eq{color:var(--mut)}
+@keyframes tick{to{transform:translateX(-50%)}}
+.bigbtn,.pill.o,.phase,.rdock .mainb,.go1,.ctl .main,.cdbar,.jk.on i{color:#140E00}
+.ctl .main,.rdock .mainb,.go1,.bigbtn,.dock .go{text-transform:uppercase;letter-spacing:.04em;font-weight:800}
+.trap{border-width:1px}
+.trap .L{background:var(--cash);color:#06140D}
+.trap.win.done .L,.ropt.good b{color:#06140D}
+.resx{color:#071009}
+.stamp{border-color:#071009}
+.code{background:var(--cash);color:#06140D}
+.pill{background:var(--cash);color:#06140D}
+.chip.ok{box-shadow:none}
+.why{border:1px solid var(--cash);border-left-width:6px}
+.toast,.tfwin div{background:#111821;border-color:var(--cash);color:var(--ink)}
+.tfnote{border-color:var(--acc)}
+.trophy{border-color:var(--acc)}
+.cd b{color:var(--acc);text-shadow:0 0 40px rgba(255,184,0,.35)}
+.qrbox .qr svg,.regieqr .qr2 svg{background:#fff}
+.pick button{box-shadow:none}
+</style>
 </body>
 </html>
