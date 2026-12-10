@@ -198,7 +198,20 @@ input{font:inherit}
 .tfnote svg{width:64px;height:auto;flex:none}
 .tfnote p{margin:0;font-size:clamp(15px,1.2vw,18px)}
 .ffail{color:var(--ko);font-weight:800;letter-spacing:.05em}
+.chartbox{background:var(--card);border:1px solid var(--line);padding:18px 18px 8px}
+.chartbox svg{display:block;width:100%;height:auto;max-height:54vh}
+.rain{position:fixed;inset:0;pointer-events:none;z-index:40;overflow:hidden}
+.rain .bill{position:absolute;top:-14vh;width:74px;animation:billfall linear forwards}
+.rain .bill svg{width:100%;height:auto;display:block;filter:drop-shadow(0 3px 4px rgba(0,0,0,.35))}
+@keyframes billfall{0%{transform:translate(0,0) rotate(var(--r0))}25%{transform:translate(var(--dx),30vh) rotate(calc(var(--r0) + 90deg))}50%{transform:translate(calc(var(--dx) * -1),60vh) rotate(calc(var(--r0) + 180deg))}100%{transform:translate(var(--dx),125vh) rotate(calc(var(--r0) + 340deg))}}
+.winbanner{background:var(--cash);color:#06140D;text-align:center;padding:16px;margin-top:14px;font-family:'Barlow Condensed','Arial Narrow',sans-serif;font-size:24px;font-weight:800;text-transform:uppercase}
 </style>
+  <section class="stage hidden" id="xChart">
+    <h2 class="h2">Cotation de la partie</h2>
+    <p class="lead">Le solde de chaque banque, question après question, Trader fou compris.</p>
+    <div class="chartbox" id="chBox"></div>
+  </section>
+
   <section class="stage hidden" id="xTraps">
     <h2 class="h2">Les 3 pièges de la partie</h2>
     <p class="lead">Les questions où la salle a laissé le plus d'argent dans les trappes : les notions à retenir.</p>
@@ -401,6 +414,7 @@ input{font:inherit}
       <div class="sub" id="pSub"></div>
     </div>
     <div class="wrap">
+      <div id="pWin" class="winbanner hidden">Votre banque remporte la partie !</div>
       <div id="pWait" class="wait hidden"><b>En attente</b><span id="pWaitTx">La partie va commencer.</span></div>
       <div class="qcard hidden" id="pQcard">
         <div class="lab"><span id="pLab"></span><button type="button" id="pChg" class="hidden">Pas la bonne question ?</button></div>
@@ -442,6 +456,7 @@ const SITE="https://jeromecommandeur.github.io/Solvable-ou-pas/";
 const BANKS=[["Rouge","#d62828","#fff"],["Orange","#f77f00","#111"],["Jaune","#fcbf49","#111"],["Verte","#2a9d4b","#fff"],["Turquoise","#00a6a6","#fff"],["Bleue","#1d6fd8","#fff"],["Indigo","#3a3fb5","#fff"],["Violette","#8e44ad","#fff"],["Rose","#e5469a","#fff"],["Anthracite","#3d4148","#fff"]];
 const LIASSE=5000,START=20,L="ABCD";
 const TRADER=`<svg viewBox="0 0 120 150" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><g stroke="#14361f" stroke-width="1.4"><g transform="rotate(-38 22 40)"><rect x="4" y="30" width="36" height="19" rx="2" fill="#3fa56a"/><rect x="7" y="26" width="36" height="19" rx="2" fill="#4fbf7b"/></g><g transform="rotate(-12 26 34)"><rect x="8" y="20" width="36" height="19" rx="2" fill="#5ccc88"/><text x="26" y="34" font-size="12" font-weight="800" text-anchor="middle" fill="#eafff1" stroke="none" font-family="Geist,system-ui,sans-serif">€</text></g><g transform="rotate(38 98 40)"><rect x="80" y="30" width="36" height="19" rx="2" fill="#3fa56a"/><rect x="77" y="26" width="36" height="19" rx="2" fill="#4fbf7b"/></g><g transform="rotate(12 94 34)"><rect x="76" y="20" width="36" height="19" rx="2" fill="#5ccc88"/><text x="94" y="34" font-size="12" font-weight="800" text-anchor="middle" fill="#eafff1" stroke="none" font-family="Geist,system-ui,sans-serif">€</text></g></g><path d="M42 104 L24 60" stroke="#1f2a44" stroke-width="13" stroke-linecap="round"/><path d="M78 104 L96 60" stroke="#1f2a44" stroke-width="13" stroke-linecap="round"/><circle cx="24" cy="56" r="7.5" fill="#f2c39f"/><circle cx="96" cy="56" r="7.5" fill="#f2c39f"/><path d="M28 150 L35 104 Q60 90 85 104 L92 150 Z" fill="#1f2a44"/><path d="M49 99 L60 124 L71 99 Z" fill="#fff"/><path d="M57 102 L63 102 L67 126 L61 133 L55 125 Z" fill="#ff4f00" transform="rotate(14 61 112)"/><rect x="54" y="86" width="12" height="12" fill="#e9b48f"/><circle cx="38.5" cy="70" r="5" fill="#e9b48f"/><circle cx="81.5" cy="70" r="5" fill="#e9b48f"/><circle cx="60" cy="68" r="22" fill="#f2c39f"/><path d="M38 64 Q38 40 62 41 Q84 42 83 63 Q78 50 64 51 Q50 49 38 64 Z" fill="#3b2a1e"/><path d="M52 45 Q64 30 79 42 Q68 39 60 48 Z" fill="#3b2a1e"/><path d="M47 60 L55 58 M65 58 L73 60" stroke="#3b2a1e" stroke-width="2.6" stroke-linecap="round"/><ellipse cx="51.5" cy="66" rx="2.6" ry="3.2" fill="#1b1b1b"/><ellipse cx="68.5" cy="66" rx="2.6" ry="3.2" fill="#1b1b1b"/><circle cx="46" cy="74" r="3.6" fill="#f08c7a" opacity=".55"/><circle cx="74" cy="74" r="3.6" fill="#f08c7a" opacity=".55"/><path d="M49 75 Q60 89 71 75 Z" fill="#fff" stroke="#5a2a1a" stroke-width="2" stroke-linejoin="round"/></svg>`;
+const BILL=`<svg viewBox="0 0 120 60"><rect x="1" y="1" width="118" height="58" fill="#00B36D" stroke="#06140D" stroke-width="2"/><rect x="7" y="7" width="106" height="46" fill="none" stroke="#8FF5C6" stroke-width="1.5"/><circle cx="60" cy="30" r="15" fill="#8FF5C6"/><text x="60" y="37" text-anchor="middle" font-size="20" font-weight="700" fill="#06140D" font-family="Arial,sans-serif">€</text><text x="16" y="22" font-size="11" font-weight="700" fill="#E8FFF4" font-family="Arial,sans-serif">5000</text><text x="104" y="48" text-anchor="end" font-size="11" font-weight="700" fill="#E8FFF4" font-family="Arial,sans-serif">5000</text></svg>`;
 const TF_SLOTS=["2","3","4","5","6","7","8","9","10","11"],TF_SHOW=10000,CD_MS=10000;
 function tfPick(used){const free=TF_SLOTS.filter(q=>!used.includes(q));const pool=free.length?free:TF_SLOTS;return{q:pool[Math.floor(Math.random()*pool.length)],d:Math.round(20+Math.random()*60)/10,side:Math.random()<.5?"l":"r",y:Math.round(18+Math.random()*50),got:false}}
 // Questions : uniquement le support de cours (slide dans s). Les propositions retirées aux questions à 3 et 2 réponses sont des mauvaises réponses.
@@ -535,13 +550,13 @@ function initCorr(){if(corrDone)return;corrDone=true;
 
 // ================================================================ ÉCRAN SALLE (autorité du jeu)
 const Salle={S:null,ok:false,tick:null,
-  fresh(){return{room:newCode(),seq:0,phase:"lobby",order:MAIN.slice(),qi:0,used:[],teams:{},ans:{},res:{},agg:[],t0:0,manual:{},hist:[],cdEnd:0}},
+  fresh(){return{room:newCode(),seq:0,phase:"lobby",order:MAIN.slice(),qi:0,used:[],teams:{},ans:{},res:{},agg:[],t0:0,manual:{},hist:[],cdEnd:0,series:[]}},
   save(){store.set("sop3-salle",this.S)},
   q(){return BY[this.S.order[this.S.qi]]},
   init(){
     if(!this.ok){this.ok=true;
       this.S=store.get("sop3-salle");if(!this.S||!this.S.room)this.S=this.fresh();
-      const S=this.S;S.hist=S.hist||[];S.cdEnd=S.cdEnd||0;
+      const S=this.S;S.hist=S.hist||[];S.cdEnd=S.cdEnd||0;S.series=S.series||[];
       $("cMain").addEventListener("click",()=>this.exec("main"));
       $("cBoard").addEventListener("click",()=>this.exec("board"));
       $("cRes").addEventListener("click",()=>this.exec("reserve"));
@@ -575,7 +590,7 @@ const Salle={S:null,ok:false,tick:null,
     const st={seq:S.seq,phase:S.phase,qid:x?x.id:null,qi:S.qi,total:S.order.length,next:S.order[S.qi+1]||null,
       teams:Object.fromEntries(Object.entries(S.teams).map(([b,t])=>[b,{n:t.name,bal:t.bal,jk:t.joker,bo:t.bonus||0,ai:t.allIn||0,tf:t.tf||null}])),
       got:Object.keys(S.ans).map(Number),t0:S.t0,cd:S.phase==="q"&&S.cdEnd?Math.max(0,S.cdEnd-Date.now()):0};
-    if(S.phase==="reveal"||S.phase==="board"||S.phase==="final"||S.phase==="traps"){st.res=S.res;st.k=x?x.k:null;st.agg=S.agg}
+    if(S.phase==="reveal"||S.phase==="board"||S.phase==="final"||S.phase==="chart"||S.phase==="traps"){st.res=S.res;st.k=x?x.k:null;st.agg=S.agg}
     Net.pub("state",st,true);this.netUI()},
   exec(c){const S=this.S,ph=S.phase;
     if(c==="main"){
@@ -583,7 +598,8 @@ const Salle={S:null,ok:false,tick:null,
       else if(ph==="q"){if(S.cdEnd){S.phase="stop";S.cdEnd=0}else S.cdEnd=Date.now()+CD_MS}
       else if(ph==="stop"){this.reveal()}
       else if(ph==="reveal"||ph==="board"){if(S.qi>=S.order.length-1)S.phase="final";else{S.qi++;this.openQ()}}
-      else if(ph==="final"){S.phase="traps"}
+      else if(ph==="final"){S.phase="chart"}
+      else if(ph==="chart"){S.phase="traps"}
       else if(ph==="traps"){S.phase="final"}
     }else if(c==="stopnow"){if(ph!=="q")return;S.phase="stop";S.cdEnd=0}
     else if(c==="board"){if(ph==="reveal")S.phase="board";else if(ph==="board")S.phase="reveal";else return}
@@ -609,6 +625,7 @@ const Salle={S:null,ok:false,tick:null,
       S.res[b]={before,kept,kept0,jk,win:kept0>0,lost:before-kept0,fail:kept===0};
     }
     const tot=S.agg.reduce((p,v)=>p+v,0);S.hist=(S.hist||[]).filter(h=>h.qid!==x.id);S.hist.push({qid:x.id,tot,lost:tot-(S.agg[x.k]||0)});
+    S.series=(S.series||[]).filter(p=>p.qid!==x.id);S.series.push({qid:x.id,v:Object.fromEntries(Object.entries(S.teams).map(([b,t])=>[b,t.bal+(t.bonus||0)]))});
     S.phase="reveal"},
   clock(){const S=this.S;const on=S.phase==="q"||S.phase==="stop";$("sClock").classList.toggle("hidden",!on);
     if(on){const s=Math.max(0,Math.floor((Date.now()-S.t0)/1000));$("sClock").textContent=Math.floor(s/60)+":"+String(s%60).padStart(2,"0")}
@@ -620,10 +637,10 @@ const Salle={S:null,ok:false,tick:null,
       return `<span class="${c}">${esc(teamName(b,t.name)).toUpperCase()} ${c==="up"?"▲":c==="dn"?"▼":"■"} ${eur(v)}${t.bal===0?" · FAILLITE":""}</span>`}).join("")+`<span class="eq">PCEC · PNB · HORS BILAN · NOSTRO · LORO · MONÉTIQUE</span>`;
     const html=one+one;if(this.tkHtml!==html){this.tkHtml=html;el.firstChild.innerHTML=html;el.firstChild.style.animationDuration=Math.max(20,tm.length*6)+"s"}},
   render(){const S=this.S,ph=S.phase,x=this.q();this.ticker();
-    ["xLobby","xQ","xBoard","xTraps"].forEach(id=>$(id).classList.add("hidden"));
+    ["xLobby","xQ","xBoard","xTraps","xChart"].forEach(id=>$(id).classList.add("hidden"));
     $("cBoard").classList.toggle("hidden",!(ph==="reveal"||ph==="board"));
     $("cRes").classList.toggle("hidden",!((ph==="reveal"||ph==="board")&&S.used.length<RES.length));
-    $("cEnd").classList.toggle("hidden",ph==="lobby"||ph==="final"||ph==="traps");
+    $("cEnd").classList.toggle("hidden",ph==="lobby"||ph==="final"||ph==="chart"||ph==="traps");
     $("cBoard").textContent=ph==="board"?"Revoir la réponse":"Classement";
     $("sBlk").textContent=(ph==="q"||ph==="stop"||ph==="reveal")?x.b:"Banque TA2SOU · formation comptabilité bancaire";
     $("lCode").textContent=S.room;
@@ -636,7 +653,8 @@ const Salle={S:null,ok:false,tick:null,
     else if(ph==="q"||ph==="stop"||ph==="reveal"){$("xQ").classList.remove("hidden");this.paintQ();
       M.textContent=ph==="q"?(S.cdEnd?"Stop tout de suite":"Stop dans 10 secondes"):ph==="stop"?"Révéler la réponse":(last?"Résultats finaux":"Question suivante")}
     else if(ph==="board"||ph==="final"){$("xBoard").classList.remove("hidden");this.paintBoard();
-      M.textContent=ph==="final"?"Les 3 pièges de la partie":(last?"Résultats finaux":"Question suivante")}
+      M.textContent=ph==="final"?"Cotation de la partie":(last?"Résultats finaux":"Question suivante")}
+    else if(ph==="chart"){$("xChart").classList.remove("hidden");this.paintChart();M.textContent="Les 3 pièges de la partie"}
     else if(ph==="traps"){$("xTraps").classList.remove("hidden");this.paintTraps();M.textContent="Revoir le classement"}
     this.netUI()},
   paintQ(){const S=this.S,ph=S.phase,x=this.q(),rev=ph==="reveal";
@@ -683,6 +701,23 @@ const Salle={S:null,ok:false,tick:null,
       tr.innerHTML=`<span class="cup" aria-hidden="true"><svg viewBox="0 0 48 48" width="44" height="44" fill="none" stroke="#FFB800" stroke-width="3" stroke-linejoin="round"><path d="M14 6h20v12a10 10 0 0 1-20 0z"/><path d="M14 10H7v4a7 7 0 0 0 7 7M34 10h7v4a7 7 0 0 1-7 7"/><path d="M24 28v8M16 42h16M19 36h10v6H19z"/></svg></span><div><b>Trophée « Tout sur la bonne »</b><p></p></div>`;tr.querySelector("p").textContent=win.join(", ")+" : "+best+" fois toutes ses liasses sur la bonne réponse.";tr.classList.remove("hidden")}
     else tr.classList.add("hidden");
   },
+  paintChart(){const S=this.S,ser=(S.series||[]).filter(p=>BY[p.qid]);const teams=Object.entries(S.teams);
+    if(!teams.length||!ser.length){$("chBox").innerHTML=`<p class="lead" style="margin:8px">Pas encore de question révélée.</p>`;return}
+    const pts=[{lab:"Départ",v:Object.fromEntries(teams.map(([b])=>[b,START]))}].concat(ser.map(p=>({lab:p.qid.startsWith("S")?p.qid:"Q"+p.qid,v:p.v})));
+    const W=1200,H=520,L=96,R=250,T=18,B=48,n=pts.length-1;
+    let hi=START;pts.forEach(p=>teams.forEach(([b])=>{if(p.v[b]!=null&&p.v[b]>hi)hi=p.v[b]}));hi=Math.ceil(hi/4)*4;
+    const X=i=>L+(n?i*(W-L-R)/n:0),Y=v=>T+(H-T-B)*(1-v/hi);
+    let g="";for(let k=0;k<=4;k++){const v=hi*k/4,y=Y(v).toFixed(1);g+=`<line x1="${L}" y1="${y}" x2="${W-R}" y2="${y}" stroke="#26333F" stroke-width="1"/><text x="${L-12}" y="${(+y+5).toFixed(1)}" text-anchor="end" fill="#93A1B0" font-size="15" font-family="JetBrains Mono,monospace">${esc(eur(v))}</text>`}
+    pts.forEach((p,i)=>{g+=`<text x="${X(i).toFixed(1)}" y="${H-16}" text-anchor="middle" fill="#93A1B0" font-size="14" font-family="JetBrains Mono,monospace">${esc(p.lab)}</text>`});
+    const col=b=>+b===9?"#9AA6B2":BANKS[b][1];const ends=[];
+    teams.forEach(([b,t])=>{let d="",last=null;pts.forEach((p,i)=>{const v=p.v[b];if(v==null)return;d+=(last==null?"M":"L")+X(i).toFixed(1)+" "+Y(v).toFixed(1)+" ";last={i,v}});
+      if(!d)return;g+=`<path d="${d}" fill="none" stroke="${col(b)}" stroke-width="4" stroke-linejoin="round"/>`;
+      pts.forEach((p,i)=>{const v=p.v[b];if(v!=null)g+=`<rect x="${(X(i)-4).toFixed(1)}" y="${(Y(v)-4).toFixed(1)}" width="8" height="8" fill="${col(b)}"/>`});
+      ends.push({b,y:Y(last.v),txt:teamName(b,t.name)+" · "+eur(last.v)})});
+    ends.sort((a,c)=>a.y-c.y);for(let i=1;i<ends.length;i++)if(ends[i].y-ends[i-1].y<22)ends[i].y=ends[i-1].y+22;
+    if(ends.length&&ends[ends.length-1].y>H-B){ends[ends.length-1].y=H-B;for(let i=ends.length-2;i>=0;i--)if(ends[i+1].y-ends[i].y<22)ends[i].y=ends[i+1].y-22}
+    ends.forEach(e=>{g+=`<text x="${W-R+14}" y="${(e.y+5).toFixed(1)}" fill="${col(e.b)}" font-size="16" font-weight="700" font-family="Barlow,Arial,sans-serif">${esc(e.txt)}</text>`});
+    $("chBox").innerHTML=`<svg viewBox="0 ${Math.min(0,ends.length?Math.floor(ends[0].y-20):0)} ${W} ${H-Math.min(0,ends.length?Math.floor(ends[0].y-20):0)}" role="img" aria-label="Évolution du solde de chaque banque">${g}</svg>`},
   paintTraps(){const S=this.S;const list=(S.hist||[]).filter(h=>h.lost>0&&BY[h.qid]).sort((a,b)=>b.lost-a.lost).slice(0,3);
     $("tList").innerHTML=list.length?list.map((h,i)=>`<div class="tp"><div class="n">${i+1}</div><div><div class="th"></div><div class="qq"></div><div class="ok"></div><div class="lost num"></div></div></div>`).join(""):`<p class="lead">Aucune liasse perdue : bravo à toute la salle !</p>`;
     [...$("tList").querySelectorAll(".tp")].forEach((el,i)=>{const h=list[i],x=BY[h.qid];el.querySelector(".th").textContent=lab(x)+" · "+x.b;el.querySelector(".qq").textContent=x.q;
@@ -710,7 +745,7 @@ const Regie={ok:false,room:null,st:null,tick:null,
   render(){const s=this.st;netLabel($("rNet"));
     if(!s){$("rPhase").textContent="En attente de l'écran salle";$("rQ").textContent="Ouvrez l'écran salle sur l'ordinateur projeté.";$("rMainB").textContent="…";$("rMainB").disabled=true;return}
     $("rMainB").disabled=false;
-    const PH={lobby:"Accueil",q:s.cd>0?"Compte à rebours":"Réponses ouvertes",stop:"Réponses closes",reveal:"Réponse révélée",board:"Classement",final:"Fin de partie",traps:"Les 3 pièges"};
+    const PH={lobby:"Accueil",q:s.cd>0?"Compte à rebours":"Réponses ouvertes",stop:"Réponses closes",reveal:"Réponse révélée",board:"Classement",final:"Fin de partie",chart:"Cotation de la partie",traps:"Les 3 pièges"};
     $("rPhase").textContent=PH[s.phase]||s.phase;
     const x=s.qid?BY[s.qid]:null,last=s.qi>=s.total-1;
     const show=s.phase==="lobby"?BY[MAIN[0]]:x;
@@ -722,11 +757,11 @@ const Regie={ok:false,room:null,st:null,tick:null,
     $("rCount").textContent=s.phase==="q"||s.phase==="stop"?`Réponses reçues : ${got.size} / ${teams.length}`:`${teams.length} équipe${teams.length>1?"s":""}`;
     $("rTeams").innerHTML=teams.map(([b,t])=>`<span class="chip ${(s.phase==="q"||s.phase==="stop")&&got.has(b)?"ok":""}"><i style="background:${BANKS[b][1]}"></i>${esc(teamName(b,t.n))} · ${eur(t.bal)}${t.bo?" + "+eur(t.bo)+" (Trader fou)":""}</span>`).join("");
     const nx=s.phase==="lobby"?MAIN[1]:s.next;$("rNext").textContent=nx?lab(BY[nx])+" : "+BY[nx].q:"Aucune : c'est la dernière.";
-    const lbl={lobby:"Lancer la question 1",q:s.cd>0?"Stop tout de suite":"Stop dans 10 secondes",stop:"Révéler la réponse",reveal:last?"Résultats finaux":"Question suivante",board:last?"Résultats finaux":"Question suivante",final:"Les 3 pièges de la partie",traps:"Revoir le classement"};
+    const lbl={lobby:"Lancer la question 1",q:s.cd>0?"Stop tout de suite":"Stop dans 10 secondes",stop:"Révéler la réponse",reveal:last?"Résultats finaux":"Question suivante",board:last?"Résultats finaux":"Question suivante",final:"Cotation de la partie",chart:"Les 3 pièges de la partie",traps:"Revoir le classement"};
     $("rMainB").textContent=lbl[s.phase]||"…";
     $("rRes").classList.toggle("hidden",!(s.phase==="reveal"||s.phase==="board"));
     $("rBoard").classList.toggle("hidden",!(s.phase==="reveal"||s.phase==="board"));
-    $("rEnd").classList.toggle("hidden",s.phase==="final"||s.phase==="traps"||s.phase==="lobby");
+    $("rEnd").classList.toggle("hidden",s.phase==="final"||s.phase==="chart"||s.phase==="traps"||s.phase==="lobby");
   }
 };
 
@@ -763,6 +798,10 @@ const Player={ok:false,P:null,st:null,taken:{},code:"",watchdog:null,
     if(P.bank!=null&&d.teams&&!d.teams[P.bank]&&Net.online)this.join();
     this.save();this.render();this.tfCheck();
   },
+  rain(){const box=document.createElement("div");box.className="rain";box.setAttribute("aria-hidden","true");let h="";
+    for(let i=0;i<42;i++){const d=(2.6+Math.random()*2.2).toFixed(2),dl=(Math.random()*4.5).toFixed(2),x=Math.round(Math.random()*96-6),dx=Math.round(10+Math.random()*30),r0=Math.round(Math.random()*360),w=Math.round(58+Math.random()*30);
+      h+=`<span class="bill" style="left:${x}%;width:${w}px;animation-duration:${d}s;animation-delay:${dl}s;--dx:${dx}px;--r0:${r0}deg">${BILL}</span>`}
+    box.innerHTML=h;document.body.appendChild(box);setTimeout(()=>box.remove(),11000)},
   cdTick(){const on=this.P&&this.P.mode==="live"&&this.st&&this.st.phase==="q"&&this.cdEnd>Date.now()&&this.P.bank!=null;const el=$("pCdBar");
     el.classList.toggle("hidden",!on);if(on){const n="Stop dans "+Math.ceil((this.cdEnd-Date.now())/1000)+" s : validez vite !";if(el.textContent!==n)el.textContent=n}},
   bonus(){const P=this.P;if(P.mode==="solo")return P.solo.bonus||0;const t=this.st&&this.st.teams&&this.st.teams[P.bank];return t?(t.bo||0):(this.tfGot?1:0)},
@@ -859,7 +898,7 @@ const Player={ok:false,P:null,st:null,taken:{},code:"",watchdog:null,
     if(P.mode==="solo"){nb.classList.remove("hidden","off");nb.textContent="Mode secours : tapez le code affiché à l'écran à chaque révélation"}
     else if(!Net.online){nb.classList.remove("hidden");nb.classList.add("off");nb.textContent="Connexion à la partie en cours… Si rien ne bouge, Menu → mode secours"}
     else nb.classList.add("hidden");
-    ["pWait","pQcard","pPlay","pLock","pRes","pEnd"].forEach(id=>$(id).classList.add("hidden"));
+    ["pWait","pWin","pQcard","pPlay","pLock","pRes","pEnd"].forEach(id=>$(id).classList.add("hidden"));
     $("pChg").classList.toggle("hidden",P.mode!=="solo");
     $("pCodeZone").classList.add("hidden");
     const G=$("pGo"),left=$("pLeft");G.classList.remove("hidden");
@@ -867,8 +906,10 @@ const Player={ok:false,P:null,st:null,taken:{},code:"",watchdog:null,
     if(P.mode==="solo")return this.renderSolo();
     const s=this.st;
     if(!s||s.phase==="lobby"){$("pWait").classList.remove("hidden");$("pWaitTx").textContent=Net.online?"Vous êtes dans la partie. Le présentateur va lancer la première question. Attention : le Trader fou passera une fois sur votre écran pendant que vous misez. Touchez-le avant qu'il ne file (10 s) pour mettre 5 000 € à l'abri.":"Connexion à la partie…";left.innerHTML="<b>En attente</b>";G.classList.add("hidden");return}
-    if(s.phase==="board"||s.phase==="final"||s.phase==="traps"){$("pWait").classList.remove("hidden");
+    if(s.phase==="board"||s.phase==="final"||s.phase==="chart"||s.phase==="traps"){$("pWait").classList.remove("hidden");
       const tot=v=>v.bal+(v.bo||0);const arr=Object.entries(s.teams||{}).sort((a,b)=>tot(b[1])-tot(a[1]));const rk=arr.findIndex(([k])=>+k===P.bank)+1;
+      const best=arr.length?tot(arr[0][1]):0,me=s.teams&&s.teams[P.bank];const won=s.phase!=="board"&&me&&best>0&&tot(me)===best;
+      $("pWin").classList.toggle("hidden",!won);if(won&&this.rainedRoom!==P.room){this.rainedRoom=P.room;this.rain()}
       $("pWait").querySelector("b").textContent=s.phase==="board"?"Classement à l'écran":"Partie terminée";$("pWaitTx").textContent=rk?`Votre banque est ${rk}${rk===1?"re":"e"} sur ${arr.length} avec ${eur(bal+bo)}${bo?" (dont "+eur(bo)+" du Trader fou)":""}.`:"";left.innerHTML="<b>Regardez l'écran</b>";G.classList.add("hidden");return}
     const x=BY[s.qid];if(!x){return}
     $("pQcard").classList.remove("hidden");$("pLab").textContent=labT(x)+" · "+x.o.length+" réponses";$("pQ").textContent=x.q;
