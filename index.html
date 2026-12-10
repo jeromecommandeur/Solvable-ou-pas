@@ -241,7 +241,7 @@ input{font:inherit}
     <button type="button" id="cBoard">Classement</button>
     <button type="button" id="cRes">+ Question de secours</button>
     <button type="button" id="cEnd" class="stop">Arrêter le jeu</button>
-    <button type="button" id="cNew">Nouvelle partie</button>
+    <button type="button" id="cNew">Réinitialiser pour tous</button>
     <span class="msg" id="cMsg"></span>
     <button type="button" id="cMain" class="main">Lancer la question 1</button>
   </footer>
@@ -269,6 +269,7 @@ input{font:inherit}
 .rdock .row3{display:flex;gap:8px;margin-top:8px}
 .rdock .row3 button{flex:1;min-height:44px;border-radius:12px;border:1px solid var(--line);background:var(--card);font-weight:600;font-size:14px}
 .rdock .row3 .stop{color:var(--ko);border-color:var(--ko)}
+.rdock .row3 button{padding:0 6px}
 .join{display:flex;gap:8px;margin-top:10px}
 .join input{flex:1;height:52px;border-radius:12px;border:2px solid var(--line);background:var(--card);color:var(--ink);font-size:22px;letter-spacing:4px;text-transform:uppercase;padding:0 12px}
 .join button{min-height:52px;padding:0 18px;border:0;border-radius:12px;background:var(--ink);color:var(--bg);font-weight:800}
@@ -293,7 +294,7 @@ input{font:inherit}
   </div>
   <div class="rdock hidden" id="rDock"><div class="in">
     <button type="button" class="mainb" id="rMainB">…</button>
-    <div class="row3"><button type="button" id="rBoard">Classement</button><button type="button" id="rRes">+ Secours</button><button type="button" class="stop" id="rEnd">Arrêter le jeu</button></div>
+    <div class="row3"><button type="button" id="rBoard">Classement</button><button type="button" id="rRes">+ Secours</button><button type="button" class="stop" id="rEnd">Arrêter le jeu</button><button type="button" class="stop" id="rReset">Réinitialiser</button></div>
   </div></div>
 </section>
 
@@ -561,7 +562,7 @@ const Salle={S:null,ok:false,tick:null,
       $("cBoard").addEventListener("click",()=>this.exec("board"));
       $("cRes").addEventListener("click",()=>this.exec("reserve"));
       this.arm($("cEnd"),"Arrêter le jeu","Confirmer l'arrêt",()=>this.exec("end"));
-      this.arm($("cNew"),"Nouvelle partie","Confirmer : nouvelle partie",()=>{this.S=this.fresh();this.save();location.reload()});
+      this.arm($("cNew"),"Réinitialiser pour tous","Confirmer : tout le monde revient au début",()=>this.reset());
       $("bFin").addEventListener("input",e=>{const i=e.target.dataset.i;if(i===undefined)return;this.S.manual[i]=e.target.value===""?null:Math.max(0,parseInt(e.target.value,10)||0);this.save()});
       document.addEventListener("keydown",e=>{if($("vSalle").classList.contains("hidden")||e.target.tagName==="INPUT")return;if(e.key==="ArrowRight"||e.key==="PageDown"){e.preventDefault();this.exec("main")}});
       this.tick=setInterval(()=>this.clock(),500);
@@ -571,6 +572,9 @@ const Salle={S:null,ok:false,tick:null,
     }
     this.render();
   },
+  reset(){if(this.resetting)return;this.resetting=true;const nw=this.fresh();
+    Net.pub("state",{seq:(this.S.seq||0)+100000,phase:"reset",to:nw.room},true);
+    this.S=nw;this.save();setTimeout(()=>location.reload(),1500)},
   arm(btn,a,b,fn){let armed=false;btn.addEventListener("click",()=>{if(!armed){armed=true;btn.textContent=b;setTimeout(()=>{armed=false;btn.textContent=a},4000);return}armed=false;btn.textContent=a;fn()})},
   qrs(){const u=BASE+"?salle="+this.S.room+"#joueur";qrInto($("qrPlayer"),u);$("qrUrl").textContent=u.replace(/^https?:\/\//,"");qrInto($("qrRegie"),BASE+"?salle="+this.S.room+"#regie",3)},
   netUI(){const n=Object.keys(this.S.teams).length;netLabel($("sNet"),n?" · "+n+" équipe"+(n>1?"s":""):"");},
@@ -584,7 +588,7 @@ const Salle={S:null,ok:false,tick:null,
       this.save();this.render();this.publish()}
     else if(sub[0]==="bonus"){const b=+sub[1],t=S.teams[b];if(!t||!t.tf||t.tf.got||!d||d.qid!==t.tf.q)return;
       t.tf.got=true;t.bonus=1;this.save();this.toast(b);this.render();this.publish()}
-    else if(sub[0]==="cmd"){if(d&&d.room===S.room)this.exec(d.c)}
+    else if(sub[0]==="cmd"){if(d&&d.room===S.room){if(d.c==="reset")this.reset();else this.exec(d.c)}}
   },
   publish(){const S=this.S;S.seq++;this.save();const x=this.q();
     const st={seq:S.seq,phase:S.phase,qid:x?x.id:null,qi:S.qi,total:S.order.length,next:S.order[S.qi+1]||null,
@@ -734,10 +738,12 @@ const Regie={ok:false,room:null,st:null,tick:null,
     $("rBoard").addEventListener("click",()=>this.cmd("board"));
     $("rRes").addEventListener("click",()=>this.cmd("reserve"));
     let armed=false;$("rEnd").addEventListener("click",()=>{const b=$("rEnd");if(!armed){armed=true;b.textContent="Confirmer";setTimeout(()=>{armed=false;b.textContent="Arrêter le jeu"},4000);return}armed=false;b.textContent="Arrêter le jeu";this.cmd("end")});
+    let armR=false;$("rReset").addEventListener("click",()=>{const b=$("rReset");if(!armR){armR=true;b.textContent="Confirmer";setTimeout(()=>{armR=false;b.textContent="Réinitialiser"},4000);return}armR=false;b.textContent="Réinitialiser";this.cmd("reset")});
     if(this.room)this.connect();else $("rJoin").classList.remove("hidden");
   },
   connect(){$("rJoin").classList.add("hidden");$("rMain").classList.remove("hidden");$("rDock").classList.remove("hidden");$("rCode").textContent=this.room;
-    Net.start(this.room,(sub,d)=>{if(sub[0]==="state"&&d&&(!this.st||d.seq>=this.st.seq||d.seq<5)){this.st=d;this.cdEnd=d.cd>0?Date.now()+d.cd:0;this.render()}},()=>{netLabel($("rNet"));this.render()});
+    Net.start(this.room,(sub,d)=>{if(sub[0]==="state"&&d&&d.phase==="reset"&&d.to){if(d.to!==this.room){store.set("sop3-regie",d.to);(()=>{const u=new URLSearchParams(location.search);u.set("salle",d.to);history.replaceState(null,"",location.pathname+"?"+u+"#regie")})();location.reload()}return}
+      if(sub[0]==="state"&&d&&(!this.st||d.seq>=this.st.seq||d.seq<5)){this.st=d;this.cdEnd=d.cd>0?Date.now()+d.cd:0;this.render()}},()=>{netLabel($("rNet"));this.render()});
     this.tick=setInterval(()=>this.clock(),250);this.render()},
   cmd(c){Net.pub("cmd",{c,room:this.room},false);$("rMainB").disabled=true;setTimeout(()=>{$("rMainB").disabled=false},700)},
   clock(){const s=this.st;if(s&&s.phase==="q"&&this.cdEnd&&this.cdEnd>Date.now()){$("rTime").textContent="Stop dans "+Math.ceil((this.cdEnd-Date.now())/1000)+" s";return}
@@ -787,6 +793,8 @@ const Player={ok:false,P:null,st:null,taken:{},code:"",watchdog:null,
     Net.start(P.room,(sub,d)=>this.onMsg(sub,d),()=>this.render());
     clearTimeout(this.watchdog);this.watchdog=setTimeout(()=>this.render(),9000)},
   onMsg(sub,d){const P=this.P;
+    if(sub[0]==="state"&&d&&d.phase==="reset"&&d.to){if(d.to!==P.room){Object.assign(P,this.fresh());P.room=d.to;P.mode="live";this.save();
+      (()=>{const u=new URLSearchParams(location.search);u.set("salle",d.to);history.replaceState(null,"",location.pathname+"?"+u+"#joueur")})();location.reload()}return}
     if(sub[0]==="team"){this.taken[sub[1]]=d.name||"";if(!P.bank&&P.bank!==0)this.render();return}
     if(sub[0]!=="state"||!d)return;
     if(this.st&&d.seq<this.st.seq&&d.seq>=5)return;
